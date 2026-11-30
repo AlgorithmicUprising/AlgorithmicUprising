@@ -514,7 +514,7 @@ func _reset(why: String) -> void:
 func _make_drones(list: Array) -> void:
 	_clear_drones()
 	for d in list:
-		var n: Node3D = World.enforcement_drone(root)
+		var n: Node3D = World.security_drone(root)
 		var path: Array = d.path
 		n.global_position = Vector3(float(path[0][0]), float(d.get("y", 4.0)), float(path[0][1]))
 		n.add_to_group("spray_target")
@@ -994,7 +994,7 @@ func hook(name: String) -> void:
 				sm.radius = 1.4
 				sm.height = 2.0
 				body.mesh = sm
-				body.material_override = Kit.unshaded(Color("f4f6ff"))
+				body.material_override = Blocks.cel(Color("f4f6ff"), 3.0, 0.16)
 				h.add_child(body)
 				var ring := MeshInstance3D.new()
 				ring.name = "Ring"
@@ -1002,7 +1002,7 @@ func hook(name: String) -> void:
 				tm.inner_radius = 2.2
 				tm.outer_radius = 2.8
 				ring.mesh = tm
-				ring.material_override = Kit.unshaded(Color("9fd8ff"))
+				ring.material_override = Blocks.cel(Color("9fd8ff"), 3.0, 0.12)
 				h.add_child(ring)
 		# ---- 1.5 The Breaker (+1.5B, the boss, 1.5C)
 		"cameras":
@@ -1194,6 +1194,7 @@ func _cameras() -> void:
 		if root.get_node_or_null("CamPole%d" % i) != null:
 			continue
 		Blocks.visual(root, "CamPole%d" % i, Vector3(float(c[0]), 1.6, float(c[1])), Vector3(0.18, 3.2, 0.18), Color("6a7480"))
+		Blocks.visual(root, "CamNeck%d" % i, Vector3(float(c[0]), 2.85, float(c[1])), Vector3(0.1, 0.7, 0.1), Color("8a929c"))
 		var head := Blocks.visual(root, "Cam%d" % i, Vector3(float(c[0]), 3.3, float(c[1])), Vector3(0.6, 0.4, 0.9), Color("e8eef4"))
 		head.add_to_group("painted_camera")
 		head.set_meta("camera_id", "cam%d" % i)
