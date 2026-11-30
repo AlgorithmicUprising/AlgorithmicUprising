@@ -1169,7 +1169,7 @@ func _rain_crowd() -> void:
 	rng.seed = 1606
 	for i in 14:
 		Kit.person(root, "RainPerson%d" % i, "", Vector3(rng.randf_range(16.0, 48.0), 0.0, rng.randf_range(4.0, 20.0)), colors[i % colors.size()], 1.1 if i % 4 == 0 else 1.7, rng.randf() * TAU)
-	Kit.person(root, "RainNana", "NANA INES", Vector3(29.0, 0.0, 2.0), Color("e6e0d0"), 1.62)
+	Kit.nana(root, "RainNana", Vector3(29.0, 0.0, 2.0))
 	Kit.person(root, "RainDelacroix", "MR. DELACROIX", Vector3(36.0, 0.0, 6.0), Color("c9c2b4"), 1.7)
 
 # ------------------------------------------------------------------ 1.5 props (PLACEHOLDER blockout)
@@ -1342,7 +1342,7 @@ func _crowd() -> void:
 		if i % 5 != 0:
 			p.rotation.z = PI * 0.5
 			p.position.y = 0.2
-	Kit.person(root, "NanaInesNight", "NANA INES", Vector3(218.0, 0.0, -16.0), Color("e6e0d0"), 1.62)
+	Kit.nana(root, "NanaInesNight", Vector3(218.0, 0.0, -16.0))
 	Kit.person(root, "LittleGirl", "LITTLE GIRL", Vector3(217.2, 0.0, -14.6), Color("ff9ad0"), 1.0, PI * 0.5)
 	Kit.person(root, "MrDelacroixNight", "MR. DELACROIX", Vector3(222.0, 0.0, -16.0), Color("c9c2b4"), 1.7)
 	for k in 3:

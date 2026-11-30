@@ -4,6 +4,31 @@ extends RefCounted
 ## labels. Lives in the main pack (a few KB); the district packs preload it like they preload world_blocks.gd.
 
 const Blocks = preload("res://scripts/world_blocks.gd")
+const Cutout = preload("res://scripts/story/npc_cutout.gd")
+
+## Nana Ines Volt. Script only: seventy, a toolbelt. The pale body is the stand-in color her block already used.
+## PLACEHOLDER until a sheet is approved. No face.
+const NANA := {
+	"label": "NANA INES",
+	"body": Color("e6e0d0"),
+	"height": 1.62,
+	"toolbelt": true,
+	"placeholder": true,
+	"canon": "Script: Nana Ines Volt, seventy, in a toolbelt. No approved sheet.",
+}
+
+## A painted cutout in place of a block person. spec is the picture; the node name stays so scenes can still find it.
+static func cutout(parent: Node, node_name: String, spec: Dictionary, at: Vector3, yaw := 0.0) -> Node3D:
+	var p := Cutout.new()
+	p.name = node_name
+	p.position = at
+	p.rotation.y = yaw
+	parent.add_child(p)
+	p.build(spec)
+	return p
+
+static func nana(parent: Node, node_name: String, at: Vector3, yaw := 0.0) -> Node3D:
+	return cutout(parent, node_name, NANA, at, yaw)
 
 ## A block person: legs, body, head, a name over the head. h = height in metres (a kid ~1.1, an adult ~1.75).
 static func person(parent: Node, node_name: String, label: String, at: Vector3, body: Color, h := 1.75, yaw := 0.0) -> Node3D:
