@@ -93,6 +93,13 @@ func _ready() -> void:
 			print("FAIL ", item)
 		get_tree().quit(1 if fails.size() else 0)
 		return
+	if OS.get_environment("AU_TEST_ONLY") == "v2":
+		await load("res://tests/v2_zero_tests.gd").new().run(self)
+		print("SUMMARY failed=", fails.size())
+		for item in fails:
+			print("FAIL ", item)
+		get_tree().quit(1 if fails.size() else 0)
+		return
 	if OS.get_environment("AU_TEST_ONLY") == "arcade":
 		await load("res://tests/arcade_light_tests.gd").new().run(self)
 		print("SUMMARY failed=", fails.size())
@@ -201,6 +208,7 @@ func _ready() -> void:
 	await preload("res://tests/arcade_light_tests.gd").new().run(self)
 	await preload("res://tests/v0_playthrough_tests.gd").new().run(self)
 	await preload("res://tests/v1_cast_tests.gd").new().run(self)
+	await preload("res://tests/v2_zero_tests.gd").new().run(self)
 	await _m0_packs()
 	await preload("res://tests/m1_tests.gd").new().run(self)
 	await preload("res://tests/front_tests.gd").new().run(self)
