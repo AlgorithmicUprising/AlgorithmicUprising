@@ -1,6 +1,8 @@
 extends Node3D
 ## Zero as a 2D cutout puppet (Act I M4, CINEMATIC P.4 first pass, Nov 20 2026), from the approved sheet's rig layers
-## (assets/zero_puppet/: the body in the leather jacket with the red ? patch, the cream CRT head, the lime glyph faces).
+## (assets/zero_puppet/: the body in the leather jacket, the cream CRT head, the lime glyph faces).
+## He starts without the red ? on the chest. zero_patch.png is that mark, same frame as the body, shown
+## only after the gift (save flag zero_chest_patch). The ZR-0 plate on the back of the CRT stays.
 ## Flat cards like Fony's, facing the room; the front cards are single-sided, so from behind you see the back of the
 ## CRT with the serial plate: "DUSK DYNAMICS · ZR-0 · PROPERTY OF" and the rest scratched out (the script has Fony
 ## read it in P.4). The painted body already wears the jacket. Servo arms ride at the shoulders and the shrug
@@ -21,6 +23,7 @@ const SERVO := Color("6a6e76")
 const HAND := Color("8d9096")
 
 var body: Sprite3D
+var chest_patch: Sprite3D
 var head: Node3D
 var head_card: Sprite3D
 var face: Sprite3D
@@ -34,6 +37,9 @@ func _ready() -> void:
 	name = "ZeroPuppet"
 	body = _card("Body", "zero_body.png", PX)
 	body.position = Vector3(0.0, 0.47, 0.0)
+	chest_patch = _card("ChestPatch", "zero_patch.png", PX)
+	chest_patch.position = body.position + Vector3(0.0, 0.0, 0.02)
+	chest_patch.visible = false
 	var body_back := _quad("BodyBack", Vector2(0.58, 0.78), LEATHER)
 	body_back.position = Vector3(0.0, 0.48, -0.025)
 	var seam := _quad("BodySeam", Vector2(0.045, 0.62), LEATHER_EDGE)
@@ -88,6 +94,10 @@ func _quad(n: String, size: Vector2, c: Color, parent: Node = null) -> MeshInsta
 	mi.material_override = m
 	(parent if parent != null else self).add_child(mi)
 	return mi
+
+func set_patch(on: bool) -> void:
+	if chest_patch != null:
+		chest_patch.visible = on
 
 func stage(s: String) -> void:
 	current = s

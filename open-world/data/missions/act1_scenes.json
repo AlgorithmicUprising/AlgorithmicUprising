@@ -198,6 +198,47 @@
     },
     {
      "do": "goals",
+     "objective": "Pick up the patch in the junk under the bench.",
+     "counter": "PATCH",
+     "goals": [
+      {
+       "id": "patch",
+       "at": [
+        243.2,
+        -26.0
+       ],
+       "r": 2.2,
+       "verb": "E  take the patch",
+       "hook": "gift_patch",
+       "flag": "zero_chest_patch",
+       "hide": "LoosePatch",
+       "lines": [
+        [
+         "NARRATE",
+         "PLACEHOLDER. In the crate of junk under the bench: a red patch with a question mark on it."
+        ],
+        [
+         "FONY",
+         "PLACEHOLDER. This was in the junk. It's yours."
+        ],
+        [
+         "ZERO",
+         "PLACEHOLDER. A question mark. You are giving it to me."
+        ],
+        [
+         "FONY",
+         "PLACEHOLDER. Yeah. Put it on."
+        ],
+        [
+         "ZERO",
+         "PLACEHOLDER. On the chest, then. (beat) It is a gift. I will wear it."
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "do": "goals",
      "objective": "Open the workshop at the workbench.",
      "counter": "WORKSHOP",
      "goals": [

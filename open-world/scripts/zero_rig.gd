@@ -46,13 +46,16 @@ func _build() -> void:
 	for i in 5:
 		Parts.box(chest, "Barcode%d" % i, Vector3(0.012, 0.08, 0.02), Color("1a1a1a"), Vector3(-0.04 + float(i) * 0.02, 0.14, 0.14))
 	Parts.capsule(chest, "Jacket", 0.17, 0.62, leather, Vector3(0, 0.02, 0))
-	Parts.box(chest, "QuestionPatch", Vector3(0.1, 0.1, 0.03), Color("d42b3a"), Vector3(0.12, 0.24, 0.16))
+	var question := Parts.box(chest, "QuestionPatch", Vector3(0.1, 0.1, 0.03), Color("d42b3a"), Vector3(0.12, 0.24, 0.16))
+	question.visible = false
 	var mark := Label3D.new()
+	mark.name = "QuestionMark"
 	mark.text = "?"
 	mark.font_size = 64
 	mark.pixel_size = 0.002
 	mark.position = Vector3(0.12, 0.22, 0.15)
 	mark.modulate = Color("fff4ea")
+	mark.visible = false
 	chest.add_child(mark)
 	head = Parts.pivot(chest, "Head", Vector3(0, 0.52, 0))
 	Parts.cylinder(head, "Neck", 0.06, 0.1, metal, Vector3(0, -0.08, 0))
@@ -79,3 +82,11 @@ func _build() -> void:
 		var ang := float(i) / 8.0 * TAU
 		Parts.box(cable, "Coil%d" % i, Vector3(0.04, 0.04, 0.08), Color("1a1a1a"), Vector3(cos(ang) * 0.1, -float(i) * 0.05, sin(ang) * 0.1))
 	Parts.box(cable, "Plug", Vector3(0.06, 0.08, 0.06), Color("222222"), Vector3(0.16, -0.45, 0.05))
+
+func wear_patch(on: bool) -> void:
+	var box := chest.get_node_or_null("QuestionPatch") as Node3D
+	var mark := chest.get_node_or_null("QuestionMark") as Node3D
+	if box != null:
+		box.visible = on
+	if mark != null:
+		mark.visible = on
