@@ -50,6 +50,24 @@ func setup(h: Node) -> void:
 func active() -> bool:
 	return state != "" and state != "done"
 
+## Next fuse, then the breaker. y >= 500 means "nothing to mark".
+func marker_at() -> Vector3:
+	if not active():
+		return Vector3(0, 9999, 0)
+	var book: Dictionary = def.get("fuses", {})
+	for id in ORDER:
+		if fuses.has(id):
+			continue
+		var row: Dictionary = book.get(id, {})
+		var at: Array = row.get("at", [])
+		if at.size() >= 2:
+			return Vector3(float(at[0]), 2.2, float(at[1]))
+	var br: Dictionary = def.get("breaker", {})
+	var bat: Array = br.get("at", [])
+	if bat.size() >= 2:
+		return Vector3(float(bat[0]), 2.2, float(bat[1]))
+	return Vector3(0, 9999, 0)
+
 func hides_prompts() -> bool:
 	return state in ["intro", "found", "power"]
 
