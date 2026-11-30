@@ -43,6 +43,11 @@ var phone_sub: Label
 var phone_status: Label
 var phone_avatar: Label
 var phone_face: TextureRect
+var talk_portrait: TextureRect
+var signal_row: HBoxContainer
+var signal_label: Label
+var signal_fill: ColorRect
+var _nana_chip: Texture2D
 var phone_thread: VBoxContainer
 var phone_typing: Label
 var phone_compose: Label
@@ -80,6 +85,19 @@ func _ready() -> void:
 	obj.add_child(col)
 	title_label = _label(col, 13, LIME)
 	objective_label = _label(col, 20, PAPER)
+	signal_row = HBoxContainer.new()
+	signal_row.add_theme_constant_override("separation", 8)
+	signal_row.visible = false
+	col.add_child(signal_row)
+	signal_label = _label(signal_row, 13, LIME)
+	var signal_back := ColorRect.new()
+	signal_back.custom_minimum_size = Vector2(120, 8)
+	signal_back.color = Color(0.15, 0.14, 0.12)
+	signal_row.add_child(signal_back)
+	signal_fill = ColorRect.new()
+	signal_fill.color = LIME
+	signal_fill.size = Vector2(0, 8)
+	signal_back.add_child(signal_fill)
 	line_label = _label(col, 14, Color("d8d0c8"))
 	# Zero Score board and score, top right, stacked in one column so they never overlap
 	var right := VBoxContainer.new()
@@ -115,7 +133,17 @@ func _ready() -> void:
 	talk_panel = _panel(root, Vector2(16, -150), Vector2(600, 0), false, true)
 	var tcol := VBoxContainer.new()
 	talk_panel.add_child(tcol)
-	speaker_label = _label(tcol, 15, LIME)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	tcol.add_child(row)
+	talk_portrait = TextureRect.new()
+	talk_portrait.custom_minimum_size = Vector2(36, 36)
+	talk_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	talk_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	talk_portrait.visible = false
+	talk_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(talk_portrait)
+	speaker_label = _label(row, 15, LIME)
 	talk_label = _label(tcol, 20, PAPER)
 	talk_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	talk_label.custom_minimum_size = Vector2(570, 0)
@@ -271,6 +299,11 @@ func say(speaker: String, text: String) -> void:
 	talk_label.text = text
 	# narration (stage directions) reads dimmer and in italics-style parentheses
 	talk_label.add_theme_color_override("font_color", Color("cfc6bb") if speaker == "" and text.begins_with("(") else PAPER)
+	var pic := _portrait_for(speaker)
+	if talk_portrait != null:
+		talk_portrait.visible = pic != null
+		if pic != null:
+			talk_portrait.texture = pic
 
 func hush() -> void:
 	talk_panel.visible = false
@@ -290,9 +323,34 @@ func _apply_prompt() -> void:
 		return
 	prompt_panel.visible = prompt_held != "" and not prompts_hidden
 
+func set_signal(n: int) -> void:
+	if signal_row == null:
+		return
+	signal_row.visible = n > 0
+	signal_label.text = "SIGNAL %d" % n
+	# The number is the count. The bar is only a reading aid and stops growing after 12.
+	signal_fill.size = Vector2(10.0 * mini(n, 12), 8)
+
+## ZERO uses the shipped deadpan face. Nana uses the same pale placeholder as her cutout, with the toolbelt stripe.
+## Everyone else stays a name, because they have no sheet.
+func _portrait_for(speaker: String) -> Texture2D:
+	if speaker == "ZERO":
+		return load("res://assets/zero_puppet/zero_face_deadpan.png")
+	if speaker != "NANA INES":
+		return null
+	if _nana_chip == null:
+		var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+		img.fill(Color("e6e0d0"))
+		for x in 32:
+			img.set_pixel(x, 22, Color("2c2824"))
+		_nana_chip = ImageTexture.create_from_image(img)
+	return _nana_chip
+
 func card(text: String) -> void:
 	card_label.text = text
 	card_panel.visible = text != ""
+	var unlock := "UNLOCK" in text
+	card_panel.add_theme_stylebox_override("panel", _style(Color("f3e6c8"), Color("c8ff3a") if unlock else Color("d9480f"), 5))
 
 func toast(text: String) -> void:
 	toast_label.text = text
