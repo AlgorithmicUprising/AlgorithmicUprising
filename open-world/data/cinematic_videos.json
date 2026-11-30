@@ -1,0 +1,16 @@
+{
+  "contract": "au.cinematic_video",
+  "contract_version": 1,
+  "note": "Same delivery as the intro (open-world/data/intro_video.json). Upload each MP4 in Zero Admin; the site stores it at https://algorithmicuprising.com/media/uploads/<id>-<name>.mp4 and 307s to media-edge.algorithmicuprising.com. Paste that uploads URL here. An empty string plays the existing caption cutscene. Do not commit the MP4, the .srt, or the .subs.json into the repo or a district pack.",
+  "videos": {
+    "p2": "",
+    "p3": "",
+    "p4": "",
+    "a1b": "",
+    "a13": "",
+    "a14": "",
+    "a15b": "",
+    "a15c": "",
+    "a16b": ""
+  }
+}

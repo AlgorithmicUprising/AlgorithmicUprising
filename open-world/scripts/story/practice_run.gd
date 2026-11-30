@@ -25,6 +25,8 @@ const Cinematic = preload("res://scripts/story/cinematic.gd")
 const P2Run = preload("res://scripts/story/p2_run.gd")
 const P3Power = preload("res://scripts/story/p3_power_on.gd")
 const Act1 = preload("res://scripts/story/act1.gd")
+const CinematicVideo = preload("res://scripts/story/cinematic_video.gd")
+const Chapters = preload("res://scripts/story/chapters.gd")
 const TEXT_SPEAKERS := ["TEXT ???", "TEXT FONY", "TYPING ???", "TYPING FONY", "DRAFT FONY", "PHONE", "ALERT", "WAIT"]
 const BLIP_S := 0.2
 const IDLE_SPEED := 0.6
@@ -81,6 +83,9 @@ var blip_left := 0.0
 var bb_clock := 0.0
 var phase := "p1"                   # p1 / p2_alert / p3_flagged / slice_end
 var cinematic: Node = null
+var video: Node = null
+var video_cid := ""
+var marker: MeshInstance3D
 var run: Node = null                # MISSION P.2 Run (p2_run.gd), Act I M3
 var power: Node = null              # MISSION P.3 Power On (p3_power_on.gd), Act I M4
 var act1: Node = null               # Act I scenes 1.1 to 1.4B (act1.gd)
@@ -175,6 +180,10 @@ func start(resume := false) -> bool:
 	cinematic.setup(self)
 	cinematic.finished.connect(_on_cinematic_done)
 	add_child(cinematic)
+	video = CinematicVideo.new()
+	video.name = "CinematicVideo"
+	add_child(video)
+	_make_marker()
 	run = P2Run.new()
 	run.name = "P2Run"
 	run.setup(self)
@@ -191,6 +200,16 @@ func start(resume := false) -> bool:
 	act1.finished.connect(_on_act1_finished)
 	add_child(act1)
 	var jump := Act1.jump_requested()
+	var chapter := Chapters.requested()
+	if jump == "" and chapter.begins_with("1.") and act1.sdef(chapter).size() > 0:
+		jump = chapter
+	if chapter == "p2" or chapter == "p3":
+		rec["state"] = "done"
+		rec["completions"] = maxi(1, int(rec.get("completions", 0)))
+		for f in ["story_started", "p1_contact", "p1_deal_offered", "p2_heat_alert_seen", "p3_flagged_seen", "p2_run_started"]:
+			flow.save.set_flag(f)
+		if chapter == "p3":
+			flow.save.set_flag("p2_run_done")
 	if jump != "" and act1.sdef(jump).size() > 0:
 		# review / dev jump (?act1_from=1.2): the Prologue and the earlier Act I scenes count as done
 		rec["state"] = "done"
@@ -370,6 +389,13 @@ func retry() -> void:
 func _process(delta: float) -> void:
 	if not active:
 		return
+	if _drain_video():
+		if hud != null:
+			hud.story_chrome(false)
+		_marker_tick()
+		_publish()
+		return
+	_marker_tick()
 	if hud != null:
 		hud.story_chrome(not (in_cinematic() or phase == "slice_end"))
 	_district_label(phase != "slice_end")
@@ -781,7 +807,7 @@ func _refresh_hud() -> void:
 # ------------------------------------------------------------------ Act I: the deal, the heat alert, the cinematics
 
 func in_cinematic() -> bool:
-	return cinematic != null and cinematic.playing
+	return video_cid != "" or (cinematic != null and cinematic.playing)
 
 func _flags() -> Dictionary:
 	return {"p1_crt_face": face_on, "p1_contact": contact, "p1_voice_heard": voice_heard}
@@ -839,13 +865,130 @@ func _fire_p2(reason: String) -> void:
 	queue = queue.filter(func(q): return q.size() < 4 or (str(q[3]) != "bark" and str(q[3]) != "deal"))
 	_say_all(def.beats.get("heat_alert_handoff", []), "", "handoff")
 
+func _drain_video() -> bool:
+	if video_cid == "":
+		return false
+	var st := "missing"
+	if video != null and video.has_method("take_if_done"):
+		st = str(video.call("take_if_done"))
+	if st == "":
+		return true
+	var cid := video_cid
+	video_cid = ""
+	if st == "ended" and cinematic != null:
+		cinematic.land(cid)
+	elif cinematic != null:
+		cinematic.play(cid)
+	return false
+
+## Pause-menu jump. Same chapters as ?chapter= on the URL.
+func goto_chapter(id: String) -> void:
+	if not active or not Chapters.has_id(id):
+		return
+	if video != null and video.has_method("cancel"):
+		video.call("cancel")
+	video_cid = ""
+	if cinematic != null:
+		cinematic.playing = false
+	if run != null and run.has_method("teardown") and run.state != "":
+		run.teardown()
+	if power != null and power.has_method("teardown") and power.state != "":
+		power.teardown()
+	if act1 != null and act1.scene != "":
+		act1.teardown_props()
+		act1.scene = ""
+		act1.state = ""
+	queue.clear()
+	card_left = 0.0
+	if hud != null:
+		hud.hush()
+		if hud.card_panel != null:
+			hud.card_panel.visible = false
+	if id == "p1":
+		phase = "p1"
+		p2_state = ""
+		deal_state = ""
+		_teleport("yard")
+		contact = true
+		flow.save.set_flag("p1_contact")
+		runner.start()
+		var now: Dictionary = runner.current()
+		hud.set_objective(runner.title, str(now.get("text", "Practice Run")))
+	elif id == "p2":
+		_start_run("")
+	elif id == "p3":
+		_start_power()
+	else:
+		for f in ["story_started", "p1_contact", "p1_deal_offered", "p2_heat_alert_seen", "p3_flagged_seen", "p2_run_started", "p2_run_done", "p3_power_started", "p3_power_done", "p4_zero_seen", "zero_named"]:
+			flow.save.set_flag(f)
+		for s in act1.order():
+			flow.save.set_flag(str(act1.sdef(str(s)).get("flag", "")), false)
+		act1.mark_before(id)
+		p2_state = "done"
+		_start_act1(true)
+	_refresh_hud()
+
+func _make_marker() -> void:
+	marker = MeshInstance3D.new()
+	marker.name = "NextObjective"
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = 0.18
+	mesh.bottom_radius = 0.18
+	mesh.height = 3.2
+	marker.mesh = mesh
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.78, 1.0, 0.23, 0.85)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	marker.material_override = mat
+	var tag := Label3D.new()
+	tag.text = "NEXT"
+	tag.font_size = 48
+	tag.position = Vector3(0, 2.0, 0)
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.modulate = Color("d6ff4a")
+	tag.outline_modulate = Color(0, 0, 0)
+	tag.outline_size = 8
+	marker.add_child(tag)
+	marker.visible = false
+	if main != null and main.get("world_sim") != null:
+		main.world_sim.add_child(marker)
+
+func _marker_tick() -> void:
+	if marker == null:
+		return
+	var at := Vector3(0, 9999, 0)
+	if in_cinematic() or phase == "slice_end":
+		marker.visible = false
+		return
+	if run != null and run.active():
+		marker.visible = false
+		return
+	if power != null and power.active():
+		at = power.marker_at()
+	elif act1 != null and act1.active():
+		at = act1.marker_at()
+	elif runner != null and str(runner.state) == "active":
+		var o: Dictionary = runner.current()
+		var s := _spawn(str(o.get("spawn", "yard")))
+		at = s.pos + Vector3(0, 1.8, 0)
+	marker.visible = at.y < 500.0
+	if marker.visible:
+		marker.global_position = at
+
 ## Starts a Prologue cinematic (input locked, letterbox, cinematic camera).
+## A hosted URL in cinematic_videos.json plays first. A missing file falls through to the caption cutscene.
 func _play_cinematic(cid: String) -> bool:
 	if cinematic == null:
 		return false
 	if hud != null:
 		hud.prompt("")
 	prompt_shown = ""
+	if video != null and video.has_method("try_begin") and bool(video.call("try_begin", cid)):
+		video_cid = cid
+		phase = {"p2_heat_alert": "p2_alert", "p3_flagged": "p3_flagged", "p4_zero": "p4_zero"}.get(cid, cid)
+		p2_state = "cinematic"
+		return true
 	var ok: bool = cinematic.play(cid)
 	if ok:
 		phase = {"p2_heat_alert": "p2_alert", "p3_flagged": "p3_flagged", "p4_zero": "p4_zero"}.get(cid, cid)

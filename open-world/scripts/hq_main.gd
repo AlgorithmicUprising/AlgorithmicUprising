@@ -6,6 +6,7 @@ const JsonFile = preload("res://scripts/json_file.gd")
 const FlowScript = preload("res://scripts/hq_flow.gd")
 const DistrictLoader = preload("res://scripts/district_loader.gd")
 const PracticeRun = preload("res://scripts/story/practice_run.gd")
+const Chapters = preload("res://scripts/story/chapters.gd")
 const SaveScript = preload("res://contracts/save_record.gd")
 const CameraPaint = preload("res://scripts/story/camera_paint.gd")
 const FREE_AUTOSAVE_S := 90.0
@@ -34,6 +35,7 @@ var gs: Node
 var session_intent := ""
 var session_buttons: HBoxContainer
 var session_status: Label
+var chapter_box: PanelContainer
 var controls_button: Button
 var boost_label: Label
 var boost_fill: ColorRect
@@ -293,6 +295,11 @@ func show_pause(show_panel: bool) -> void:
 		session_buttons.visible = show_panel and gs != null and gs.has_character()
 	if session_status != null and show_panel:
 		session_status.text = ("Playing as %s. Autosaves at checkpoints. Up/Down picks a button." % gs.player_name()) if gs != null and gs.has_character() else ""
+	if chapter_box != null:
+		var open := false
+		if story != null and story.get("flow") != null and story.flow.get("save") != null:
+			open = Chapters.allowed(story.flow.save)
+		chapter_box.visible = show_panel and open
 
 func _nearest(radius: float) -> Node:
 	var best: Node = null
@@ -430,6 +437,42 @@ func _hud() -> void:
 	session_status.add_theme_font_size_override("font_size", 14)
 	session_status.add_theme_color_override("font_color", Color("c6ff3d"))
 	pause_panel.get_child(0).add_child(session_status)
+	chapter_box = PanelContainer.new()
+	chapter_box.name = "Chapters"
+	chapter_box.visible = false
+	chapter_box.process_mode = Node.PROCESS_MODE_ALWAYS
+	chapter_box.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	chapter_box.offset_left = -270
+	chapter_box.offset_right = -16
+	chapter_box.offset_top = -280
+	chapter_box.offset_bottom = 280
+	var chapter_style := StyleBoxFlat.new()
+	chapter_style.bg_color = Color(0.12, 0.08, 0.07, 0.92)
+	chapter_style.border_color = Color("e0a15a")
+	chapter_style.set_border_width_all(2)
+	chapter_style.set_content_margin_all(12)
+	chapter_box.add_theme_stylebox_override("panel", chapter_style)
+	var chapter_list := VBoxContainer.new()
+	chapter_list.process_mode = Node.PROCESS_MODE_ALWAYS
+	var chapter_label := Label.new()
+	chapter_label.text = "Chapters"
+	chapter_label.add_theme_font_size_override("font_size", 16)
+	chapter_label.add_theme_color_override("font_color", Color("c6ff3d"))
+	chapter_list.add_child(chapter_label)
+	for row in Chapters.LIST:
+		var jump := Button.new()
+		jump.text = str(row["title"])
+		jump.process_mode = Node.PROCESS_MODE_ALWAYS
+		jump.focus_mode = Control.FOCUS_ALL
+		var chapter_id := str(row["id"])
+		jump.pressed.connect(func():
+			if story != null and story.has_method("goto_chapter"):
+				story.goto_chapter(chapter_id)
+				flow.set_paused(false)
+		)
+		chapter_list.add_child(jump)
+	chapter_box.add_child(chapter_list)
+	layer.add_child(chapter_box)
 	pause_panel.process_mode = Node.PROCESS_MODE_ALWAYS
 	layer.add_child(pause_panel)
 	_build_boost_hud(layer)

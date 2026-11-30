@@ -101,6 +101,25 @@ func active() -> bool:
 func hides_prompts() -> bool:
 	return state == "fade" or waiting
 
+## World point for the next-objective beacon. y >= 500 means "nothing to mark".
+func marker_at() -> Vector3:
+	if not active():
+		return Vector3(0, 9999, 0)
+	if str(step.get("do", "")) == "goals":
+		for g in step.get("goals", []):
+			if typeof(g) != TYPE_DICTIONARY:
+				continue
+			var gd: Dictionary = g
+			if done_goals.has(str(gd.get("id", ""))):
+				continue
+			var at: Array = gd.get("at", [])
+			if at.size() >= 2:
+				return Vector3(float(at[0]), 2.4, float(at[1]))
+	var sp: Array = sdef().get("spawn", [])
+	if sp.size() >= 3:
+		return Vector3(float(sp[0]), 2.4, float(sp[2]))
+	return Vector3(0, 9999, 0)
+
 ## The first scene whose flag is not set ("" = all done).
 func next_scene() -> String:
 	for id in order():

@@ -62,6 +62,15 @@ func has_cinematic(cid: String) -> bool:
 func def(cid: String) -> Dictionary:
 	return defs.get("cinematics", {}).get(cid, {})
 
+## A hosted video already played this beat. Lands end_state (flags, host hooks) without the caption steps.
+func land(cid: String) -> bool:
+	if playing or not has_cinematic(cid):
+		return false
+	id = cid
+	ran.append(cid + ":VIDEO")
+	_end(true)
+	return true
+
 func play(cid: String) -> bool:
 	if playing or not has_cinematic(cid):
 		return false
