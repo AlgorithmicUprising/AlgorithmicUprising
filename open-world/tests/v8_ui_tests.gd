@@ -21,9 +21,9 @@ func run(host: Node) -> void:
 	hud.say("ZERO", "Hi. I'm Zero.")
 	t.expect(hud.talk_portrait.visible and hud.talk_portrait.texture != null, "portrait: Zero uses the shipped face")
 	hud.say("NANA INES", "You brought me a television.")
-	t.expect(hud.talk_portrait.visible, "portrait: Nana's chip is the placeholder, not a new face")
-	var px: Color = hud.talk_portrait.texture.get_image().get_pixel(4, 22)
-	t.expect(px.r < 0.25, "portrait: Nana's chip keeps the toolbelt stripe")
+	t.expect(hud.talk_portrait.visible and hud.talk_portrait.texture != null, "portrait: Nana uses the approved close-up")
+	hud.say("BAILEY", "Hello.")
+	t.expect(hud.talk_portrait.texture != null, "portrait: Bailey uses a screen face")
 	hud.card("ZERO VISION UNLOCKED\n\nRaise your phone to see what Zero sees.")
 	var unlock := hud.card_panel.get_theme_stylebox("panel") as StyleBoxFlat
 	t.expect(hud.card_label.text.begins_with("ZERO VISION UNLOCKED") and unlock.border_color.g > 0.8, "card: an unlock keeps its words and takes a lime frame")

@@ -331,20 +331,27 @@ func set_signal(n: int) -> void:
 	# The number is the count. The bar is only a reading aid and stops growing after 12.
 	signal_fill.size = Vector2(10.0 * mini(n, 12), 8)
 
-## ZERO uses the shipped deadpan face. Nana uses the same pale placeholder as her cutout, with the toolbelt stripe.
-## Everyone else stays a name, because they have no sheet.
+const PORTRAITS := {
+	"NANA INES": "nana_ines_volt_portrait_laugh.png",
+	"MR. DELACROIX": "mr_delacroix_portrait_bless_you.png",
+	"MRS. OKONKWO": "mrs_okonkwo_portrait_relieved.png",
+	"KID ON STAIRS": "kid_on_the_stairs_portrait_cheering.png",
+	"ROOFTOP GARDENER": "rooftop_gardener_portrait_tomato.png",
+	"TEEN SKATER": "teen_skaters_portrait_please.png",
+	"NEIGHBOR": "neighbor_flats_portrait_thumbs_up.png",
+	"FREE CLINIC": "free_clinic_woman_portrait_tired_smile.png",
+	"LITTLE GIRL": "little_girl_portrait_nod_water.png",
+	"BAILEY": "bailey_screen_face_apologetic.png",
+}
+
+## ZERO uses the shipped deadpan face. Named residents use the approved close-ups.
 func _portrait_for(speaker: String) -> Texture2D:
 	if speaker == "ZERO":
 		return load("res://assets/zero_puppet/zero_face_deadpan.png")
-	if speaker != "NANA INES":
+	var file := str(PORTRAITS.get(speaker, ""))
+	if file == "":
 		return null
-	if _nana_chip == null:
-		var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
-		img.fill(Color("e6e0d0"))
-		for x in 32:
-			img.set_pixel(x, 22, Color("2c2824"))
-		_nana_chip = ImageTexture.create_from_image(img)
-	return _nana_chip
+	return load("res://assets/residents/" + file) as Texture2D
 
 func card(text: String) -> void:
 	card_label.text = text
