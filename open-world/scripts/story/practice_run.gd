@@ -389,6 +389,8 @@ func retry() -> void:
 func _process(delta: float) -> void:
 	if not active:
 		return
+	if hud != null and hud.has_method("set_signal") and (act1 == null or not act1.active()):
+		hud.set_signal(0)
 	if _drain_video():
 		if hud != null:
 			hud.story_chrome(false)

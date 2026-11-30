@@ -1483,6 +1483,7 @@ func _hud() -> void:
 		_:
 			h.zero_label.text = str(sdef().get("title", ""))
 			h.best_label.text = "SIGNAL %d" % int(host.flow.save.story.get("signal", 0))
+	h.set_signal(int(host.flow.save.story.get("signal", 0)))
 
 static func _bar(v: float) -> String:
 	var n := int(clampf(v, 0.0, 1.0) * 10.0)
