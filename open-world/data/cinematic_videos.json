@@ -1,16 +1,16 @@
 {
   "contract": "au.cinematic_video",
   "contract_version": 1,
-  "note": "Same delivery as the intro (open-world/data/intro_video.json). Upload each MP4 in Zero Admin; the site stores it at https://algorithmicuprising.com/media/uploads/<id>-<name>.mp4 and 307s to media-edge.algorithmicuprising.com. Paste that uploads URL here. An empty string plays the existing caption cutscene. Do not commit the MP4, the .srt, or the .subs.json into the repo or a district pack.",
+  "note": "Same delivery as the intro (open-world/data/intro_video.json). Each URL is a Zero Admin upload at https://algorithmicuprising.com/media/uploads/<id>-<name>.mp4, which 307s to media-edge.algorithmicuprising.com. An empty string plays the existing caption cutscene. Do not commit the MP4, the .srt, or the .subs.json into the repo or a district pack.",
   "videos": {
-    "p2": "",
-    "p3": "",
-    "p4": "",
-    "a1b": "",
-    "a13": "",
-    "a14": "",
-    "a15b": "",
-    "a15c": "",
-    "a16b": ""
+    "p2": "https://algorithmicuprising.com/media/uploads/3282d751-f4b2-47b5-9a0b-013e095df781-p2.mp4",
+    "p3": "https://algorithmicuprising.com/media/uploads/5e8b05cf-36d3-4fcf-8c87-ddeceee8a0ef-p3.mp4",
+    "p4": "https://algorithmicuprising.com/media/uploads/7a7a8620-a672-4fc3-ab71-6bc4f43fcbd1-p4.mp4",
+    "a1b": "https://algorithmicuprising.com/media/uploads/d2280ec5-9726-4f01-bead-552b7e905971-a1b.mp4",
+    "a13": "https://algorithmicuprising.com/media/uploads/e8cbc24f-2f99-4c53-977f-5de7f0d9ee22-a13.mp4",
+    "a14": "https://algorithmicuprising.com/media/uploads/15e2b511-d1a6-4fab-80ca-833ce0fb6be0-a14.mp4",
+    "a15b": "https://algorithmicuprising.com/media/uploads/856d2b38-6279-4f14-9120-cdfeb090a528-a15b.mp4",
+    "a15c": "https://algorithmicuprising.com/media/uploads/8a4a2a5a-7386-4cc1-8a57-b817568b3361-a15c.mp4",
+    "a16b": "https://algorithmicuprising.com/media/uploads/5bc2f715-85a4-41e2-b855-efb1193635a8-a16b.mp4"
   }
 }

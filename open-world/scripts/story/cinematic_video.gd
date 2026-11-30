@@ -1,7 +1,8 @@
 extends Node
 ## Hosted stand-in for nine Act I cinematics. Same delivery as the intro: an HTML video overlay on the web
 ## build, URL from data/cinematic_videos.json, never a file inside the pack. An empty URL, a native build, or a
-## video that errors falls back to the caption cutscene (cinematic.gd). Hold ui_accept for 1s to skip; a skip
+## video that errors falls back to the caption cutscene (cinematic.gd). A browser that blocks unmuted autoplay
+## leaves the overlay up with Click to play; that is not a missing file. Hold ui_accept for 1s to skip; a skip
 ## still counts as the video having played so the cinematic's end state lands.
 
 const JsonFile = preload("res://scripts/json_file.gd")
@@ -100,7 +101,19 @@ func _show(url: String) -> bool:
   box.appendChild(v);
   document.body.appendChild(box);
   var p = v.play();
-  if (p && p.catch) p.catch(function(){ window.AU_CINE.state = 'missing'; });
+  if (p && p.catch) p.catch(function(){
+    window.AU_CINE.state = 'tap';
+    var tap = document.createElement('button');
+    tap.type = 'button';
+    tap.textContent = 'Click to play';
+    tap.style.cssText = 'position:absolute;left:50%%;top:50%%;transform:translate(-50%%,-50%%);font:18px sans-serif;padding:12px 18px;background:#d6ff4a;color:#14140f;border:0;cursor:pointer';
+    tap.onclick = function(ev){
+      ev.stopPropagation();
+      var again = v.play();
+      if (again && again.then) again.then(function(){ window.AU_CINE.state = 'playing'; tap.remove(); });
+    };
+    box.appendChild(tap);
+  });
   return true;
 })(%s)
 """ % JSON.stringify(url)
