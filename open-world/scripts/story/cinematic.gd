@@ -175,6 +175,18 @@ func _run(op: Array) -> void:
 		"CAM":
 			# a fixed camera in world coordinates: ["CAM", [from x, y, z], [look x, y, z]] (P.4, inside the arcade)
 			cam_at(Vector3(float(op[1][0]), float(op[1][1]), float(op[1][2])), Vector3(float(op[2][0]), float(op[2][1]), float(op[2][2])))
+		"MOVE":
+			# ["MOVE", node_name, [x, y, z], seconds]. Missing node is a no-op. seconds 0 snaps.
+			_move_named(str(op[1]) if op.size() > 1 else "", op[2] if op.size() > 2 else [], float(op[3]) if op.size() > 3 else 0.0)
+		"ANIM":
+			# ["ANIM", who, pose]. "zero" stages the P.4 puppet when it is already in the room.
+			_anim_named(str(op[1]) if op.size() > 1 else "", str(op[2]) if op.size() > 2 else "")
+		"LOOK":
+			# ["LOOK", node_name]. "player" frames him. A missing name does not move the camera.
+			_look_named(str(op[1]) if op.size() > 1 else "")
+		"FX":
+			# ["FX", cue]. Plays a synthesized cue that already exists (chime, card, drone_chime).
+			_fx_named(str(op[1]) if op.size() > 1 else "")
 		"HOST":
 			# a story hook: ["HOST", method, args...] (P.4: the power cascade, Zero's puppet stages, the phone header)
 			if host.has_method(str(op[1])):
@@ -218,6 +230,50 @@ func set_billboard(key: String) -> void:
 	World.billboard(host.dressing, BILLBOARDS[key][0], "fixed", BILLBOARDS[key][1])
 
 # ------------------------------------------------------------------ camera
+
+func _find_named(node_name: String) -> Node3D:
+	if node_name == "player" and host.player is Node3D:
+		return host.player
+	if host.dressing != null:
+		var d: Node = host.dressing.find_child(node_name, true, false)
+		if d is Node3D:
+			return d
+	if host.get("main") != null and host.main != null:
+		var m: Node = host.main.find_child(node_name, true, false)
+		if m is Node3D:
+			return m
+	return null
+
+func _move_named(node_name: String, to: Array, secs: float) -> void:
+	var n := _find_named(node_name)
+	if n == null or to.size() < 3:
+		return
+	n.position = Vector3(float(to[0]), float(to[1]), float(to[2]))
+	if secs > 0.0:
+		wait_left = secs
+
+func _anim_named(who: String, pose: String) -> void:
+	if who != "zero" or pose == "":
+		return
+	if host.get("power") == null or host.power == null or host.power.get("zero") == null:
+		return
+	if is_instance_valid(host.power.zero) and host.power.zero.has_method("stage"):
+		host.power.zero.stage(pose)
+
+func _look_named(node_name: String) -> void:
+	if host.dressing == null:
+		return
+	var n := _find_named(node_name)
+	if n == null:
+		return
+	var at: Vector3 = n.global_position
+	cam_at(at + Vector3(0.0, 1.6, 3.2), at + Vector3(0.0, 1.2, 0.0))
+
+func _fx_named(cue: String) -> void:
+	if cue == "" or host.get("sfx") == null or host.sfx == null:
+		return
+	if host.sfx.has_method("play"):
+		host.sfx.play(cue)
 
 func cam_at(from: Vector3, look: Vector3) -> void:
 	shot = "cam"
