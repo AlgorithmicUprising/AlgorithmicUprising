@@ -5,6 +5,7 @@ extends RefCounted
 ## roam is unchanged. Script: "Weeds through cracked concrete, a bowl half full of leaves and plastic bags, a rusted
 ## rail, a quarter pipe with its coping peeling. The sky is pink and already too bright."
 
+const Blocks = preload("res://scripts/world_blocks.gd")
 const LIME := Color("c8ff3a")
 const MARQUEE := Vector3(32.0, 8.0, -6.98)     # arcade_exterior.gd: marquee art centre (FACE + 0.72)
 const CRT := Vector3(58.0, 1.62, -7.45)        # inside the west ground-floor window (x 58)
@@ -236,10 +237,16 @@ static func welfare_drone(root: Node3D) -> Node3D:
 	sm.radius = 0.42
 	sm.height = 0.7
 	body.mesh = sm
-	var white := _mat(Color("f2f4f7"))
-	white.roughness = 0.35
-	body.material_override = white
+	body.material_override = Blocks.cel(Color("f2f4f7"), 3.0, 0.18)
 	d.add_child(body)
+	var hatch := MeshInstance3D.new()
+	hatch.name = "Hatch"
+	var hm := BoxMesh.new()
+	hm.size = Vector3(0.28, 0.06, 0.22)
+	hatch.mesh = hm
+	hatch.position = Vector3(0, -0.28, 0)
+	hatch.material_override = Blocks.cel(Color("c5cad1"), 2.0, 0.12)
+	d.add_child(hatch)
 	for side in [-1.0, 1.0]:
 		var rotor := MeshInstance3D.new()
 		var cm := CylinderMesh.new()
@@ -247,7 +254,7 @@ static func welfare_drone(root: Node3D) -> Node3D:
 		cm.bottom_radius = 0.22
 		cm.height = 0.03
 		rotor.mesh = cm
-		rotor.material_override = _mat(Color("c9ced6"))
+		rotor.material_override = Blocks.cel(Color("c9ced6"), 2.0, 0.1)
 		rotor.position = Vector3(side * 0.5, 0.22, 0)
 		d.add_child(rotor)
 	var face := Label3D.new()
@@ -311,7 +318,7 @@ static func enforcement_drone(root: Node3D) -> Node3D:
 	var bx := BoxMesh.new()
 	bx.size = Vector3(1.1, 0.45, 0.8)
 	body.mesh = bx
-	body.material_override = _mat(Color("6c7178"))
+	body.material_override = Blocks.cel(Color("6c7178"), 3.0, 0.22)
 	d.add_child(body)
 	for sx in [-1.0, 1.0]:
 		for sz in [-1.0, 1.0]:
@@ -321,7 +328,7 @@ static func enforcement_drone(root: Node3D) -> Node3D:
 			cm.bottom_radius = 0.26
 			cm.height = 0.03
 			rotor.mesh = cm
-			rotor.material_override = _mat(Color("3a3d42"))
+			rotor.material_override = Blocks.cel(Color("3a3d42"), 2.0, 0.12)
 			rotor.position = Vector3(sx * 0.62, 0.26, sz * 0.46)
 			d.add_child(rotor)
 	var eye := Label3D.new()
@@ -370,6 +377,12 @@ static func enforcement_drone(root: Node3D) -> Node3D:
 	light.omni_range = 4.0
 	light.position = Vector3(0, -0.6, 0)
 	d.add_child(light)
+	return d
+
+## 1.4 Cold Row. There is no separate security-drone sheet, so this is the Warden box.
+static func security_drone(root: Node3D) -> Node3D:
+	var d := enforcement_drone(root)
+	d.name = "SecurityDrone"
 	return d
 
 static func drone_scan(d: Node3D, on: bool) -> void:
