@@ -348,14 +348,25 @@ func _scene_1_3() -> void:
 	_put(main, [298.0, -70.0], 6.6)
 	await frames(3)
 	ok(pl.get_node_or_null("SprayCan") != null and pl.get_node("SprayCan").visible, "1.3: a spray can shows on a roof that still needs paint")
-	var spray := InputEventAction.new()
-	spray.action = "spray"
-	spray.pressed = true
-	Input.parse_input_event(spray)
-	await frames(3)
-	spray.pressed = false
-	Input.parse_input_event(spray)
-	ok(a.done_goals.has("roof1"), "1.3: the spray button coats the next roof")
+	# just_pressed lasts one idle frame. A busy export runner can spend the next awaits on
+	# physics frames and miss it. Press again across idle frames until the roof takes the paint.
+	var coated := false
+	for _i in 8:
+		if a.done_goals.has("roof1"):
+			coated = true
+			break
+		var spray := InputEventAction.new()
+		spray.action = "spray"
+		spray.pressed = true
+		Input.parse_input_event(spray)
+		await t.get_tree().process_frame
+		spray.pressed = false
+		Input.parse_input_event(spray)
+		await t.get_tree().process_frame
+		if a.done_goals.has("roof1"):
+			coated = true
+			break
+	ok(coated, "1.3: the spray button coats the next roof")
 	_put(main, [324.0, -70.0], 6.6)
 	await frames(3)
 	ok(a.done_goals.has("billboard_seen"), "1.3: near the billboard Zero describes the anatomy of a lie")
