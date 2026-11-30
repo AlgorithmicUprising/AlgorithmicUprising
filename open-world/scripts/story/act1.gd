@@ -166,7 +166,9 @@ func start(id: String) -> void:
 	if dl != null and str(sd.get("place", "")) != "":
 		dl.arm(str(sd.place))
 		dl.request(str(sd.place))
-	World.apply(host.main, PRESETS.get(str(sd.get("preset", "noon")), PRESETS.noon))
+	var preset_name := str(sd.get("preset", "noon"))
+	World.apply(host.main, PRESETS.get(preset_name, PRESETS.noon))
+	_heat(preset_name == "noon")
 	host.hud.fade_to(1.0, 0.01)
 	_spawn(sd.spawn)
 	host.player.input_enabled = false
@@ -192,6 +194,7 @@ func teardown_props() -> void:
 	root = null
 	drones = []
 	_vision(false)
+	_heat(false)
 
 func teardown() -> void:
 	teardown_props()
@@ -856,6 +859,28 @@ func _look_at_hologram() -> void:
 	pl.camera_yaw = atan2(-dir.x, -dir.z) - pl.rotation.y
 	pl.camera_pitch = 0.42
 
+## Noon only: a faint warm warp over the picture. Other times of day leave it off.
+func _heat(on: bool) -> void:
+	if host == null or host.hud == null:
+		return
+	var haze: ColorRect = host.hud.get_node_or_null("HeatShimmer") as ColorRect
+	if not on:
+		if haze != null:
+			haze.visible = false
+		return
+	if haze == null:
+		haze = ColorRect.new()
+		haze.name = "HeatShimmer"
+		haze.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		haze.set_anchors_preset(Control.PRESET_FULL_RECT)
+		haze.color = Color(1, 1, 1, 1)
+		var mat := ShaderMaterial.new()
+		mat.shader = load("res://shaders/heat_shimmer.gdshader")
+		haze.material = mat
+		host.hud.add_child(haze)
+		host.hud.move_child(haze, 0)
+	haze.visible = true
+
 func _vision(on: bool) -> void:
 	vision = on
 	if host == null or host.hud == null:
@@ -866,7 +891,10 @@ func _vision(on: bool) -> void:
 			overlay.name = "ZeroVision"
 			overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-			overlay.color = Color(0.0, 0.05, 0.0, 0.5)
+			overlay.color = Color(1, 1, 1, 1)
+			var mat := ShaderMaterial.new()
+			mat.shader = load("res://shaders/zero_vision.gdshader")
+			overlay.material = mat
 			host.hud.add_child(overlay)
 			host.hud.move_child(overlay, 0)
 		overlay.visible = true
