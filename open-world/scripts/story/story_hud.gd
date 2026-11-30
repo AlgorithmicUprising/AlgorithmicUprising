@@ -42,6 +42,7 @@ var phone_name: Label
 var phone_sub: Label
 var phone_status: Label
 var phone_avatar: Label
+var phone_face: TextureRect
 var phone_thread: VBoxContainer
 var phone_typing: Label
 var phone_compose: Label
@@ -385,6 +386,15 @@ func _build_phone(root: Control) -> void:
 	head.add_child(av)
 	phone_avatar = _label(av, 12, Color("8a8890"))
 	phone_avatar.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	phone_face = TextureRect.new()
+	phone_face.name = "ZeroFace"
+	phone_face.custom_minimum_size = Vector2(28, 28)
+	phone_face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	phone_face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	phone_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	phone_face.visible = false
+	phone_face.texture = load("res://assets/zero_puppet/zero_face_deadpan.png")
+	av.add_child(phone_face)
 	var names := VBoxContainer.new()
 	names.add_theme_constant_override("separation", 0)
 	head.add_child(names)
@@ -451,6 +461,10 @@ func phone_header(sender: String, subline: String) -> void:
 	phone_sub.visible = subline != ""
 	phone_avatar.text = "• •\n__" if sender != "???" else "?"
 	phone_avatar.add_theme_color_override("font_color", LIME if sender != "???" else Color("8a8890"))
+	var show_face := sender == "ZERO" and phone_face != null and phone_face.texture != null
+	phone_avatar.visible = not show_face
+	if phone_face != null:
+		phone_face.visible = show_face
 	phone_chip_label.text = "• " + sender + "  ·  PHONE"
 
 func phone_set_status(text: String) -> void:

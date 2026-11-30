@@ -19,6 +19,7 @@ const Spray = preload("res://scripts/spray.gd")
 const CameraPaint = preload("res://scripts/story/camera_paint.gd")
 const Blocks = preload("res://scripts/world_blocks.gd")
 const Hud = preload("res://scripts/story/story_hud.gd")
+const ZeroPuppet = preload("res://scripts/story/zero_puppet.gd")
 const DEF_PATH := "res://data/missions/act1_scenes.json"
 const LIME := Color("c8ff3a")
 
@@ -1113,8 +1114,18 @@ func _yard() -> void:
 	Kit.person(root, "Teen1", "TEEN SKATER", Vector3(39.4, 0.0, 3.2), Color("2f8f6f"), 1.55, PI)
 	Kit.person(root, "ClinicWoman", "FREE CLINIC", Vector3(32.0, 0.0, 7.6), Color("f4f4f4"), 1.7, PI)
 	Blocks.visual(root, "ClinicTable", Vector3(32.0, 0.45, 6.6), Vector3(2.0, 0.9, 0.8), Color("e8e8e8"))
-	Kit.person(root, "ZeroAtDoor", "ZERO", Vector3(32.0, 0.45, -7.0), Color("3a3f48"), 1.8)
+	_zero_door()
 	host.flow.save.set_flag("a1_yard_grown")
+
+## The P.4 cutout, awake in the doorway. The chest mark and the ZR-0 back plate stay as they already are.
+func _zero_door() -> void:
+	if root == null or root.get_node_or_null("ZeroAtDoor") != null:
+		return
+	var z := ZeroPuppet.new()
+	z.position = Vector3(32.0, 0.45, -7.0)
+	root.add_child(z)
+	z.name = "ZeroAtDoor"
+	z.stage("awake")
 
 ## PLACEHOLDER blockout. Nana paints the word on the arcade wall beside the bay door
 ## (the script line). Yard lime is the spray color already in the game. Not a finished mural.
