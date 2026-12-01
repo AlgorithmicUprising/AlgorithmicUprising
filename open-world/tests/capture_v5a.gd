@@ -27,6 +27,8 @@ func _ready() -> void:
 	# On the street, north of the south row, so that row does not hide the shop.
 	await _shot(cam, Vector3(144.0, 3.2, 2.4), Vector3(148.0, 1.7, 10.6), prefix + "-p2-plaza.png")
 	await _shot(cam, Vector3(137.2, 1.35, 2.3), Vector3(139.8, 1.45, 6.6), prefix + "-p2-door.png")
+	# Three-quarter view of the parked sedan, from the sidewalk so the body is not the camera.
+	await _shot(cam, Vector3(133.2, 0.7, 8.55), Vector3(129.8, 1.35, 5.4), prefix + "-p2-car.png")
 	# Street level, looking east down the block so the facades recede.
 	await _shot(cam, Vector3(172.0, 3.6, 12.5), Vector3(128.0, 1.65, 10.4), prefix + "-p2-block.png")
 	# East of the van, in the lane, so the rear, the pipes and the sky are all in frame.

@@ -82,11 +82,9 @@ func _alley() -> void:
 	_alley_dress()
 	# the van in the middle lane: you cannot go straight through
 	Blocks.solid(self, "DeliveryVan", Vector3(112.0, 1.3, 29.0), Vector3(9.0, 2.6, 4.6), Color("e8e4dc"))
-	var van := Blocks.label(self, "DUSK DYNAMICS · COMFORT, DELIVERED.", Vector3(112.0, 2.15, 31.55), Color("2a3a44"), 22)
-	van.name = "VanLabel"
+	_wall_sign("VanLabel", "KEEP CLEAR", Vector3(112.0, 1.7, 31.55), Vector2(2.4, 0.28), 0.0, Color("2a241c"))
 	_van_shape(get_node("DeliveryVan"))
-	var sign := Blocks.label(self, "GLASS ROW · SERVICE ALLEY", Vector3(90.0, 5.2, 22.1), Palette.LABEL, 34)
-	sign.name = "AlleySign"
+	_wall_sign("AlleySign", "SERVICE ALLEY", Vector3(90.0, 5.4, 22.22), Vector2(2.2, 0.36), 0.0, Color("1c1a18"))
 	# dumpster by the dock ramp ("over the dumpster")
 	Blocks.solid(self, "Dumpster", Vector3(96.5, 0.7, 23.2), Vector3(2.6, 1.4, 1.6), Color("3f6a4a"))
 	_dress_dumpster(get_node("Dumpster"))
@@ -107,8 +105,7 @@ func _dock() -> void:
 	Blocks.add_slope(self, "DockStairs", Vector3(124.6, 0.0, 24.4), Vector3(121.0, 1.2, 24.4), 4.0, Color("9a948c"))
 	for i in 4:
 		Blocks.visual(self, "DockStep%d" % i, Vector3(121.45 + i * 0.9, 1.05 - i * 0.3, 24.4), Vector3(0.9, 0.06, 4.0), Color("b5aea4"))
-	var lbl := Blocks.label(self, "LOADING DOCK 3", Vector3(110.0, 3.4, 22.1), Palette.LABEL, 26)
-	lbl.name = "DockSign"
+	_wall_sign("DockSign", "LOADING", Vector3(110.0, 3.3, 22.22), Vector2(1.6, 0.32), 0.0, Color("2a2420"))
 
 func _garage() -> void:
 	# (B) parking ramp along the south wall: up 2.4 m over 6 m, a deck, down 6 m; a drone camera watches the deck
@@ -126,8 +123,8 @@ func _garage() -> void:
 	add_child(cam)
 	Blocks.visual(cam, "Body", Vector3.ZERO, Vector3(0.5, 0.35, 0.7), Color("2b2d30"))
 	Blocks.visual(cam, "Lens", Vector3(0, -0.05, -0.38), Vector3(0.18, 0.18, 0.06), Color("ff3b1f"))
-	var lbl := Blocks.label(self, "PARKING · LEVEL 1 · CAMERA IN USE", Vector3(108.0, 4.6, 36.0), SERA_BLUE, 24)
-	lbl.name = "GarageSign"
+	_wall_sign("GarageSign", "NO PARKING", Vector3(108.0, 3.6, 35.95), Vector2(1.5, 0.32), PI, Color("1a1c22"))
+	_wall_sign("CameraSign", "CAMERA IN USE", Vector3(116.4, 4.35, 35.95), Vector2(1.7, 0.28), PI, Color("1a1c22"))
 
 func _plaza() -> void:
 	var floor := Blocks.solid(self, "PlazaFloor", Vector3(152.0, -0.5, 25.0), Vector3(52.0, 1.0, 50.0), Color("2a2c30"), Vector3.ZERO, 0.04)
@@ -318,8 +315,9 @@ func _street() -> void:
 	for i in 5:
 		var g := _decal("StreetGrime%d" % i, GRIME, Vector3(136.0 + i * 5.5, 0.04, 11.0 + (i % 2) * 1.6), Vector2(1.6, 0.9))
 		g.rotation.x = -PI * 0.5
-	_car("ParkedA", Vector3(132.4, 0.0, 8.6), 0.15, Color("111114"))
-	_car("ParkedB", Vector3(162.8, 0.0, 8.9), -0.08, Color("e8e2d4"))
+	_car("ParkedA", Vector3(132.4, 0.0, 8.6), 0.12, Color("3a3e44"), "sedan")
+	_car("ParkedB", Vector3(158.5, 0.0, 8.8), -0.06, Color("6a6248"), "hatch")
+	_car("ParkedD", Vector3(170.5, 0.0, 9.4), 0.04, Color("4a4038"), "van")
 	_streetlight("LampA", Vector3(134.0, 0.0, 6.55))
 	_streetlight("LampB", Vector3(148.0, 0.0, 6.55))
 	_streetlight("LampC", Vector3(162.0, 0.0, 6.55))
@@ -384,7 +382,7 @@ func _storefront() -> void:
 	var mark := Blocks.label(self, "PLACEHOLDER", Vector3(160.8, WALK_Y + 3.05, 2.62), Color("e2ff3d"), 16)
 	mark.name = "ShutterStamp"
 	mark.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-	_car("ParkedC", Vector3(134.2, 0.0, 11.2), 0.2, Color("1a1a1c"))
+	_car("ParkedC", Vector3(136.8, 0.0, 11.0), 0.35, Color("2c3034"), "sedan")
 
 func _shop_window(node_name: String, at: Vector3) -> void:
 	var glass := Blocks.visual(self, node_name, at, Vector3(1.7, 1.45, 0.04), Color("241c16"))
@@ -413,28 +411,109 @@ func _bldg(node_name: String, x: float, face_z: float, width: float, height: flo
 			var wy := -height * 0.5 + 3.6 + float(f) * 2.15
 			if wy > height * 0.5 - 0.9:
 				continue
-			_recess(n, "Win%d_%d" % [f, c], Vector3(wx, wy, front), (f + c) % 3 != 0)
+			_recess(n, "Win%d_%d" % [f, c], Vector3(wx, wy, front), (f + c) % 3 != 0, dir)
+	if node_name != "BldgLumen" and node_name != "BlockEnd":
+		_ground_bay(n, width, height, front, dir, node_name)
+	_roof_bits(n, width, height, front, dir, node_name)
 	return n
 
-func _recess(parent: Node, node_name: String, at: Vector3, lit: bool) -> void:
-	var glass := Blocks.visual(parent, node_name, at + Vector3(0, 0, 0.07), Vector3(0.72, 1.15, 0.02), Color("1c1814"))
+func _recess(parent: Node, node_name: String, at: Vector3, lit: bool, out_dir := 1.0) -> void:
+	var o := Vector3(0, 0, out_dir)
+	var glass := Blocks.visual(parent, node_name, at + o * 0.07, Vector3(0.72, 1.15, 0.02), Color("1c1814"))
 	if lit:
-		var room := Blocks.visual(parent, node_name + "Room", at + Vector3(0, 0, 0.015), Vector3(0.64, 1.02, 0.02), Color("3a2418"))
+		var room := Blocks.visual(parent, node_name + "Room", at + o * 0.015, Vector3(0.64, 1.02, 0.02), Color("3a2418"))
 		room.material_override = _flat(Color("ffb060"), 0.65)
-		Blocks.visual(parent, node_name + "Shade", at + Vector3(0.14, -0.12, 0.03), Vector3(0.22, 0.4, 0.02), Color("1a120e"))
+		Blocks.visual(parent, node_name + "Shade", at + o * 0.03 + Vector3(0.14, -0.12, 0), Vector3(0.22, 0.4, 0.02), Color("1a120e"))
 		var gm := StandardMaterial3D.new()
 		gm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		gm.albedo_color = Color(0.75, 0.88, 0.95, 0.28)
 		gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		gm.cull_mode = BaseMaterial3D.CULL_DISABLED
 		glass.material_override = gm
-		Blocks.visual(parent, node_name + "Curtain", at + Vector3(-0.18, 0.08, 0.05), Vector3(0.18, 0.9, 0.02), Color("f4efe6"))
+		Blocks.visual(parent, node_name + "Curtain", at + o * 0.05 + Vector3(-0.18, 0.08, 0), Vector3(0.18, 0.9, 0.02), Color("f4efe6"))
 	else:
 		glass.material_override = _flat(Color("141210"), 0.0)
-	Blocks.visual(parent, node_name + "L", at + Vector3(-0.4, 0, 0.06), Vector3(0.07, 1.28, 0.06), Color("1a1a1c"))
-	Blocks.visual(parent, node_name + "R", at + Vector3(0.4, 0, 0.06), Vector3(0.07, 1.28, 0.06), Color("1a1a1c"))
-	Blocks.visual(parent, node_name + "T", at + Vector3(0, 0.62, 0.06), Vector3(0.88, 0.07, 0.06), Color("1a1a1c"))
-	Blocks.visual(parent, node_name + "Sill", at + Vector3(0, -0.66, 0.14), Vector3(0.98, 0.06, 0.2), Color("d8d2c6"))
+	Blocks.visual(parent, node_name + "L", at + o * 0.09 + Vector3(-0.4, 0, 0), Vector3(0.07, 1.28, 0.06), Color("1a1a1c"))
+	Blocks.visual(parent, node_name + "R", at + o * 0.09 + Vector3(0.4, 0, 0), Vector3(0.07, 1.28, 0.06), Color("1a1a1c"))
+	Blocks.visual(parent, node_name + "T", at + o * 0.09 + Vector3(0, 0.62, 0), Vector3(0.88, 0.07, 0.06), Color("1a1a1c"))
+	Blocks.visual(parent, node_name + "Sill", at + o * 0.14 + Vector3(0, -0.66, 0), Vector3(0.98, 0.06, 0.2), Color("d8d2c6"))
+
+func _ground_bay(parent: Node3D, width: float, height: float, front: float, dir: float, id: String) -> void:
+	var o := Vector3(0, 0, dir)
+	var y := -height * 0.5 + 1.25
+	var bay := minf(width - 0.8, 3.6)
+	var at := Vector3(0, y, front)
+	var shutter := id == "BldgMetal" or id == "South4" or id == "South2"
+	if shutter:
+		var sheet := Blocks.visual(parent, "Shutter", at + o * 0.1, Vector3(bay * 0.72, 2.2, 0.06), Color("3a3e42"))
+		sheet.material_override = _flat(Color("2e3236"), 0.05)
+		for i in 6:
+			Blocks.visual(parent, "ShutterRib%d" % i, at + o * 0.14 + Vector3(-bay * 0.12, -0.9 + i * 0.32, 0), Vector3(bay * 0.7, 0.04, 0.02), Color("1a1c1e"))
+		Blocks.visual(parent, "DoorHole", at + o * 0.08 + Vector3(bay * 0.38, -0.1, 0), Vector3(0.72, 2.0, 0.1), Color("141210"))
+		Blocks.visual(parent, "Door", at + o * 0.12 + Vector3(bay * 0.38, -0.1, 0), Vector3(0.62, 1.9, 0.05), Color("3a241c"))
+		return
+	var room := Blocks.visual(parent, "ShopRoom", at + o * 0.02, Vector3(bay - 0.2, 1.7, 0.04), Color("3a2820"))
+	room.material_override = _flat(Color("ffc090"), 0.5)
+	for i in 3:
+		Blocks.visual(parent, "Shelf%d" % i, at + o * 0.04 + Vector3(-bay * 0.22 + i * bay * 0.22, -0.15, 0), Vector3(0.35, 0.55, 0.2), Color("c4b8a4"))
+	var glass := Blocks.visual(parent, "ShopGlass", at + o * 0.08, Vector3(bay - 0.15, 1.65, 0.02), Color("9ec4d4"))
+	var gm := StandardMaterial3D.new()
+	gm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	gm.albedo_color = Color(0.75, 0.86, 0.92, 0.22)
+	gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	gm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	glass.material_override = gm
+	Blocks.visual(parent, "Kick", at + o * 0.1 + Vector3(-bay * 0.12, -0.95, 0), Vector3(bay * 0.72, 0.28, 0.06), Color("1a1a1c"))
+	Blocks.visual(parent, "HeadFrame", at + o * 0.1 + Vector3(-bay * 0.12, 0.9, 0), Vector3(bay * 0.72, 0.08, 0.06), Color("1a1a1c"))
+	Blocks.visual(parent, "DoorHole", at + o * 0.05 + Vector3(bay * 0.36, -0.12, 0), Vector3(0.78, 2.05, 0.16), Color("120e0c"))
+	Blocks.visual(parent, "Door", at + o * 0.12 + Vector3(bay * 0.36, -0.12, 0), Vector3(0.64, 1.9, 0.05), Color("4a3428"))
+	if id != "BldgBrick":
+		Blocks.visual(parent, "Awning", at + o * 0.55 + Vector3(0, 1.15, 0), Vector3(bay + 0.2, 0.06, 0.9), Color("e10600") if id.hash() % 2 == 0 else Color("1a1a1c"))
+
+func _roof_bits(parent: Node3D, width: float, height: float, _front: float, _dir: float, id: String) -> void:
+	var lift := 0.0
+	if id == "BldgMetal" or id == "South4":
+		lift = 0.7
+		Blocks.visual(parent, "Shed", Vector3(0, height * 0.5 + 0.55, 0), Vector3(width * 0.72, 0.14, 1.6), Color("3a3e42"))
+	elif id == "BldgStucco" or id == "South2":
+		lift = 0.28
+	elif id == "BlockEnd":
+		lift = 0.9
+		Blocks.visual(parent, "Bulkhead", Vector3(0, height * 0.5 + 0.7, 0), Vector3(width * 0.4, 1.1, 1.2), Color("2e3236"))
+	Blocks.visual(parent, "Parapet", Vector3(0, height * 0.5 + 0.18 + lift * 0.15, 0), Vector3(width, 0.36 + lift * 0.2, 0.2), Color("2a2a2c"))
+	Blocks.visual(parent, "Vent", Vector3(width * 0.2, height * 0.5 + 0.4 + lift * 0.2, 0), Vector3(0.45, 0.35, 0.45), Color("3a3a3c"))
+	if id == "BldgConcrete" or id == "South3" or id == "South1":
+		var tank := MeshInstance3D.new()
+		tank.name = "Tank"
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.45
+		cyl.bottom_radius = 0.45
+		cyl.height = 0.7
+		tank.mesh = cyl
+		tank.position = Vector3(-width * 0.22, height * 0.5 + 0.55, 0)
+		tank.material_override = Blocks.cel(Color("8a9094"), 3.0, 0.04)
+		parent.add_child(tank)
+
+func _wall_sign(node_name: String, text: String, at: Vector3, size: Vector2, yaw: float, plate: Color) -> Node3D:
+	var n := Node3D.new()
+	n.name = node_name
+	n.position = at
+	n.rotation.y = yaw
+	add_child(n)
+	var board := Blocks.visual(n, "Plate", Vector3(0, 0, 0.02), Vector3(size.x, size.y, 0.05), plate)
+	board.material_override = _flat(plate, 0.12)
+	var line := Label3D.new()
+	line.name = "Letters"
+	line.text = text
+	line.font_size = 42
+	line.pixel_size = size.y * 0.42 / 42.0
+	line.modulate = Color("f4efe4")
+	line.outline_size = 0
+	line.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	line.position = Vector3(0, 0, 0.06)
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	n.add_child(line)
+	return n
 
 func _mid(node_name: String, at: Vector3, size: Vector3, tex: Texture2D, tint: Color) -> void:
 	var n := Node3D.new()
@@ -516,38 +595,83 @@ func _windows_on(origin: Vector3, width: float, top: float, cols: int, rows: int
 			var y := 1.6 + r * (top / float(rows))
 			Blocks.visual(self, "Punch%d_%d_%d" % [int(origin.x), r, c], Vector3(x, y, origin.z), Vector3(0.7, 1.1, 0.08), Color("0e1216"))
 
-func _car(node_name: String, at: Vector3, yaw: float, color: Color) -> void:
+func _car(node_name: String, at: Vector3, yaw: float, color: Color, kind := "sedan") -> void:
 	var n := Node3D.new()
 	n.name = node_name
 	n.position = at
 	n.rotation.y = yaw
 	add_child(n)
-	Blocks.visual(n, "Body", Vector3(0.15, 0.48, 0), Vector3(3.6, 0.55, 1.62), color)
-	Blocks.visual(n, "Hood", Vector3(1.55, 0.62, 0), Vector3(1.15, 0.28, 1.5), color.darkened(0.08))
-	Blocks.visual(n, "Trunk", Vector3(-1.55, 0.58, 0), Vector3(0.7, 0.32, 1.5), color.darkened(0.05))
-	Blocks.visual(n, "Cabin", Vector3(-0.15, 0.98, 0), Vector3(1.85, 0.48, 1.48), color.lightened(0.08))
-	var glass := Blocks.visual(n, "Glass", Vector3(-0.1, 1.05, 0), Vector3(1.55, 0.32, 1.4), Color("1a2830"))
-	glass.material_override = _flat(Color("9ec4d4"), 0.15)
-	Blocks.visual(n, "BumperF", Vector3(2.05, 0.32, 0), Vector3(0.12, 0.22, 1.55), Color("c8c4bc"))
-	Blocks.visual(n, "BumperR", Vector3(-1.95, 0.32, 0), Vector3(0.1, 0.2, 1.5), Color("2a2a2c"))
-	Blocks.visual(n, "Roof", Vector3(-0.1, 1.26, 0), Vector3(1.7, 0.06, 1.4), color.darkened(0.12))
+	var length := 4.45
+	var cabin_x := -0.15
+	var cabin_len := 2.05
+	var cabin_h := 0.46
+	if kind == "hatch":
+		length = 3.85
+		cabin_x = -0.05
+		cabin_len = 2.15
+		cabin_h = 0.5
+	elif kind == "van":
+		length = 4.15
+		cabin_x = 0.15
+		cabin_len = 2.6
+		cabin_h = 0.85
+	var half := length * 0.5
+	Blocks.visual(n, "Rocker", Vector3(0, 0.22, 0), Vector3(length - 0.15, 0.16, 1.62), color.darkened(0.22))
+	Blocks.visual(n, "Body", Vector3(0.05, 0.48, 0), Vector3(length - 0.35, 0.38, 1.58), color)
+	Blocks.visual(n, "Hood", Vector3(half - 0.7, 0.58, 0), Vector3(1.05, 0.16, 1.48), color.lightened(0.04))
+	if kind != "hatch" and kind != "van":
+		Blocks.visual(n, "Trunk", Vector3(-half + 0.55, 0.58, 0), Vector3(0.85, 0.22, 1.48), color.darkened(0.04))
+	var cabin_y := 0.78 + cabin_h * 0.35
+	if kind == "van":
+		cabin_y = 1.05
+	Blocks.visual(n, "Cabin", Vector3(cabin_x, cabin_y, 0), Vector3(cabin_len, cabin_h, 1.42), color.lightened(0.06))
+	var glass := Blocks.visual(n, "Glass", Vector3(cabin_x, cabin_y + 0.04, 0), Vector3(cabin_len - 0.25, cabin_h * 0.62, 1.32), Color("1a2830"))
+	glass.material_override = _flat(Color("8eb4c4"), 0.18)
+	Blocks.visual(n, "Seam", Vector3(cabin_x + 0.15, 0.5, 0.8), Vector3(0.02, 0.42, 0.02), color.darkened(0.35))
+	Blocks.visual(n, "Seam2", Vector3(cabin_x + 0.15, 0.5, -0.8), Vector3(0.02, 0.42, 0.02), color.darkened(0.35))
+	Blocks.visual(n, "BumperF", Vector3(half - 0.06, 0.28, 0), Vector3(0.1, 0.16, 1.5), Color("c8c4bc"))
+	Blocks.visual(n, "BumperR", Vector3(-half + 0.06, 0.28, 0), Vector3(0.08, 0.14, 1.45), Color("2a2a2c"))
+	var head_l := Blocks.visual(n, "HeadL", Vector3(half - 0.02, 0.48, -0.52), Vector3(0.06, 0.12, 0.26), Color("fff1c4"))
+	head_l.material_override = _flat(Color("fff1c4"), 0.8)
+	var head_r := Blocks.visual(n, "HeadR", Vector3(half - 0.02, 0.48, 0.52), Vector3(0.06, 0.12, 0.26), Color("fff1c4"))
+	head_r.material_override = _flat(Color("fff1c4"), 0.8)
+	var tail_l := Blocks.visual(n, "TailL", Vector3(-half + 0.02, 0.5, -0.55), Vector3(0.05, 0.1, 0.24), Color("e10600"))
+	tail_l.material_override = _flat(Color("e10600"), 0.4)
+	var tail_r := Blocks.visual(n, "TailR", Vector3(-half + 0.02, 0.5, 0.55), Vector3(0.05, 0.1, 0.24), Color("e10600"))
+	tail_r.material_override = _flat(Color("e10600"), 0.4)
+	Blocks.visual(n, "Grille", Vector3(half - 0.04, 0.4, 0), Vector3(0.04, 0.12, 0.55), Color("1a1a1c"))
 	for side in [-1.0, 1.0]:
-		Blocks.visual(n, "Arch", Vector3(0.05, 0.32, side * 0.78), Vector3(3.3, 0.22, 0.08), Color("111111"))
-		Blocks.visual(n, "Mirror", Vector3(0.55, 0.95, side * 0.82), Vector3(0.16, 0.12, 0.08), Color("d8d4cc"))
-	Blocks.visual(n, "Grille", Vector3(2.02, 0.48, 0), Vector3(0.04, 0.18, 0.7), Color("1a1a1c"))
-	for side in [-1.0, 1.0]:
-		for along in [-1.25, 1.35]:
-			var wheel := MeshInstance3D.new()
-			wheel.name = "Wheel"
-			var cyl := CylinderMesh.new()
-			cyl.top_radius = 0.28
-			cyl.bottom_radius = 0.28
-			cyl.height = 0.2
-			wheel.mesh = cyl
-			wheel.rotation.x = PI * 0.5
-			wheel.position = Vector3(along, 0.28, side * 0.82)
-			wheel.material_override = _flat(Color("111111"), 0.0)
-			n.add_child(wheel)
+		Blocks.visual(n, "Mirror", Vector3(0.85, cabin_y, side * 0.78), Vector3(0.14, 0.1, 0.06), Color("d8d4cc"))
+		for along in [-1.15, 1.2]:
+			var wx: float = float(along) * (length / 4.6)
+			Blocks.visual(n, "Arch", Vector3(wx, 0.38, side * 0.9), Vector3(0.78, 0.18, 0.1), Color("111111"))
+			_wheel(n, Vector3(wx, 0.3, side * 0.86))
+	# A dirt band along the rocker so the body is not showroom-clean.
+	Blocks.visual(n, "Grime", Vector3(0, 0.16, 0), Vector3(length - 0.4, 0.08, 1.66), Color("2a241c"))
+
+func _wheel(parent: Node, at: Vector3) -> void:
+	var tire := MeshInstance3D.new()
+	tire.name = "Tire"
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.3
+	cyl.bottom_radius = 0.3
+	cyl.height = 0.18
+	tire.mesh = cyl
+	tire.rotation.x = PI * 0.5
+	tire.position = at
+	tire.material_override = _flat(Color("141414"), 0.0)
+	parent.add_child(tire)
+	var hub := MeshInstance3D.new()
+	hub.name = "Hub"
+	var cap := CylinderMesh.new()
+	cap.top_radius = 0.13
+	cap.bottom_radius = 0.13
+	cap.height = 0.2
+	hub.mesh = cap
+	hub.rotation.x = PI * 0.5
+	hub.position = at + Vector3(0, 0, 0.02 if at.z > 0.0 else -0.02)
+	hub.material_override = _flat(Color("c8c6c0"), 0.1)
+	parent.add_child(hub)
 
 func _streetlight(node_name: String, at: Vector3) -> void:
 	var n := Node3D.new()
@@ -714,8 +838,15 @@ func _van_shape(body: Node3D) -> void:
 	Blocks.visual(body, "Cargo", Vector3(1.15, 0.05, 0), Vector3(6.2, 2.35, 2.35), cargo)
 	Blocks.visual(body, "CargoRib", Vector3(1.15, 0.15, 1.16), Vector3(6.0, 0.06, 0.04), cargo.darkened(0.15))
 	Blocks.visual(body, "CargoRib2", Vector3(1.15, 0.15, -1.16), Vector3(6.0, 0.06, 0.04), cargo.darkened(0.15))
-	Blocks.visual(body, "RearDoorL", Vector3(4.22, 0.05, -0.55), Vector3(0.06, 2.15, 1.05), cargo.darkened(0.06))
-	Blocks.visual(body, "RearDoorR", Vector3(4.22, 0.05, 0.55), Vector3(0.06, 2.15, 1.05), cargo.darkened(0.08))
+	# Roll-up cargo face on the east end: ribs, a latch, a step bumper, and a plate.
+	for i in 8:
+		Blocks.visual(body, "RollRib%d" % i, Vector3(4.24, -0.9 + float(i) * 0.26, 0), Vector3(0.05, 0.05, 2.15), cargo.darkened(0.14))
+	Blocks.visual(body, "RollTrackL", Vector3(4.22, 0.05, -1.08), Vector3(0.06, 2.2, 0.06), Color("2a2a2c"))
+	Blocks.visual(body, "RollTrackR", Vector3(4.22, 0.05, 1.08), Vector3(0.06, 2.2, 0.06), Color("2a2a2c"))
+	Blocks.visual(body, "Latch", Vector3(4.32, -0.05, 0.22), Vector3(0.08, 0.18, 0.1), Color("1a1a1c"))
+	Blocks.visual(body, "Step", Vector3(4.38, -1.08, 0), Vector3(0.24, 0.12, 2.25), Color("2a2a2c"))
+	var plate := Blocks.visual(body, "Plate", Vector3(4.3, -0.62, 0), Vector3(0.04, 0.22, 0.46), Color("f4efe4"))
+	plate.material_override = _flat(Color("f4efe4"), 0.15)
 	Blocks.visual(body, "TailL", Vector3(4.28, -0.55, -0.85), Vector3(0.06, 0.18, 0.32), Color("e10600"))
 	Blocks.visual(body, "TailR", Vector3(4.28, -0.55, 0.85), Vector3(0.06, 0.18, 0.32), Color("e10600"))
 	Blocks.visual(body, "Cab", Vector3(-2.85, -0.15, 0), Vector3(2.15, 1.85, 2.2), cab_c)
