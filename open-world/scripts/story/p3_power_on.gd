@@ -330,16 +330,7 @@ func _sweep_light() -> void:
 	sweep_light = Node3D.new()
 	sweep_light.name = "P3SweepLight"
 	host.main.world_sim.add_child(sweep_light)
-	var beam := MeshInstance3D.new()
-	beam.name = "Beam"
-	var m := BoxMesh.new()
-	m.size = Vector3(2.4, 1.3, 0.05)
-	beam.mesh = m
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(0.62, 0.91, 1.0)
-	beam.material_override = mat
-	sweep_light.add_child(beam)
+	sweep_light.add_child(sweep_beam())
 	var l := SpotLight3D.new()
 	l.name = "Spot"
 	l.light_color = Color(0.62, 0.91, 1.0)
@@ -348,6 +339,23 @@ func _sweep_light() -> void:
 	l.spot_angle = 22.0
 	l.rotation = Vector3(-0.5, 0.0, 0.0)
 	sweep_light.add_child(l)
+
+## A shaft you can see, from the south windows into the room. The spot is the light; this is the cone.
+static func sweep_beam() -> MeshInstance3D:
+	var beam := MeshInstance3D.new()
+	beam.name = "Beam"
+	var m := BoxMesh.new()
+	m.size = Vector3(2.2, 4.6, 9.0)
+	beam.mesh = m
+	beam.position = Vector3(0.0, -1.1, -4.6)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(0.62, 0.91, 1.0, 0.28)
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	beam.material_override = mat
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return beam
 
 func _sweep_tick() -> void:
 	if sweep_light == null or not is_instance_valid(sweep_light):

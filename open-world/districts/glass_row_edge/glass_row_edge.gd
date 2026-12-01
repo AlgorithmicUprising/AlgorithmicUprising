@@ -47,6 +47,9 @@ func _alley() -> void:
 	Blocks.visual(self, "AlleyCorniceS", Vector3(104.0, 7.85, 35.95), Vector3(44.0, 0.22, 0.28), BACKS.lightened(0.08))
 	for i in 6:
 		Blocks.visual(self, "AlleyStain%d" % i, Vector3(86.0 + i * 7.0, 0.02, 29.0 + (i % 2) * 1.4), Vector3(2.2, 0.02, 0.9), Color("5b605e"))
+	Blocks.visual(self, "AlleyLane", Vector3(104.0, 0.03, 29.0), Vector3(40.0, 0.02, 0.12), Color("d8d2a8"))
+	for i in 3:
+		Blocks.visual(self, "AlleyDoor%d" % i, Vector3(90.0 + i * 12.0, 1.25, 22.06), Vector3(1.15, 2.3, 0.08), Color("4a342c"))
 	# the van in the middle lane: you cannot go straight through
 	Blocks.solid(self, "DeliveryVan", Vector3(112.0, 1.3, 29.0), Vector3(9.0, 2.6, 4.6), Color("e8e4dc"))
 	Blocks.visual(self, "VanStripe", Vector3(112.0, 1.6, 26.68), Vector3(8.6, 0.4, 0.02), SERA_BLUE)
@@ -103,13 +106,19 @@ func _plaza() -> void:
 	Blocks.visual(self, "BoutiqueGlass", Vector3(146.0, 2.0, 2.02), Vector3(18.0, 3.2, 0.04), GLASS)
 	var b := Blocks.label(self, "LUMEN & LINEN · COMFORT TIERS INSIDE", Vector3(146.0, 5.6, 2.1), Color("3a3a44"), 30)
 	b.name = "BoutiqueSign"
+	Blocks.visual(self, "BoutiqueAwning", Vector3(146.0, 3.75, 2.7), Vector3(16.0, 0.08, 1.3), Color("c45a4a"))
+	Blocks.visual(self, "BoutiqueDoor", Vector3(139.2, 1.15, 2.06), Vector3(1.3, 2.2, 0.06), Color("3a2a28"))
+	for i in 4:
+		Blocks.visual(self, "BoutiqueMullion%d" % i, Vector3(140.5 + i * 3.6, 2.0, 2.05), Vector3(0.08, 3.0, 0.04), Color("efe9df"))
 	# the mister kiosk: a post, a fan head, a mist cone that switches off as he passes
 	var kiosk := Node3D.new()
 	kiosk.name = "MisterKiosk"
 	kiosk.position = Vector3(150.0, 0.0, 5.5)
 	add_child(kiosk)
-	Blocks.solid(kiosk, "Post", Vector3(0, 1.1, 0), Vector3(0.3, 2.2, 0.3), Color("d9dde0"))
-	Blocks.visual(kiosk, "Head", Vector3(0, 2.4, 0.2), Vector3(0.8, 0.5, 0.4), Color("b8c0c6"))
+	Blocks.visual(kiosk, "Base", Vector3(0, 0.18, 0), Vector3(1.05, 0.36, 1.05), Color("c5ccd0"))
+	Blocks.solid(kiosk, "Post", Vector3(0, 1.15, 0), Vector3(0.28, 1.7, 0.28), Color("d9dde0"))
+	Blocks.visual(kiosk, "Head", Vector3(0, 2.35, 0.15), Vector3(0.9, 0.42, 0.55), Color("b8c0c6"))
+	Blocks.visual(kiosk, "Nozzle", Vector3(0, 2.05, 0.48), Vector3(0.72, 0.08, 0.1), SERA_BLUE)
 	var mist := MeshInstance3D.new()
 	mist.name = "Mist"
 	var cone := CylinderMesh.new()
@@ -181,6 +190,8 @@ func _screens() -> void:
 	_screen("ScreenBusShelter", Vector3(138.0, 1.6, 30.0), Vector3(0.0, -PI * 0.5, 0.0), Vector2(1.6, 2.2), "SILVER TIER\nSTAY COMFORTABLE")
 	_screen("ScreenStore", Vector3(152.0, 2.2, 2.08), Vector3.ZERO, Vector2(2.4, 1.4), "NEW: COOLING\nWEAR")
 	Blocks.solid(self, "BusShelterRoof", Vector3(138.6, 2.9, 30.0), Vector3(1.8, 0.15, 4.0), Color("9aa3a8"))
+	Blocks.visual(self, "BusPostW", Vector3(138.6, 1.4, 28.2), Vector3(0.1, 2.7, 0.1), Color("6a7278"))
+	Blocks.visual(self, "BusPostE", Vector3(138.6, 1.4, 31.8), Vector3(0.1, 2.7, 0.1), Color("6a7278"))
 
 func _screen(node_name: String, pos: Vector3, rot: Vector3, size: Vector2, idle: String) -> void:
 	var s := Node3D.new()
@@ -199,12 +210,26 @@ func _screen(node_name: String, pos: Vector3, rot: Vector3, size: Vector2, idle:
 	s.add_child(ad)
 	var face := Label3D.new()
 	face.name = "Face"
-	face.text = "o   o\n\\___/"
-	face.font_size = 34
-	face.modulate = LIME
-	face.position = Vector3(0, 0, 0.035)
+	face.text = ""
 	face.visible = false
+	face.position = Vector3(0, 0, 0.04)
 	s.add_child(face)
+	var card := Sprite3D.new()
+	card.name = "ZeroFace"
+	# The shipped deadpan. load() so this district pack does not have to swallow the file if the path is built at runtime.
+	var face_tex := load("res://assets/zero_puppet/" + "zero_face_deadpan.png") as Texture2D
+	card.texture = face_tex
+	var face_px := 256.0
+	if face_tex != null:
+		face_px = float(face_tex.get_height())
+	card.pixel_size = minf(size.x, size.y) * 0.72 / face_px
+	card.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	card.shaded = false
+	card.double_sided = true
+	card.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	card.alpha_scissor_threshold = 0.4
+	card.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	face.add_child(card)
 
 func _skyline() -> void:
 	# a few Glass Row towers behind the alley and the plaza (visual only)
@@ -236,6 +261,18 @@ func _shopper(node_name: String, pos: Vector3, coat: Color) -> void:
 	head.position = Vector3(0, 1.48, 0)
 	head.material_override = Blocks.cel(Color("e6c3a5"), 3.0, 0.1)
 	s.add_child(head)
+	# No approved sheet for the crowd. They stay capsules and say so.
+	s.set_meta("placeholder", true)
+	var stamp := Label3D.new()
+	stamp.name = "PlaceholderStamp"
+	stamp.text = "PLACEHOLDER"
+	stamp.font_size = 18
+	stamp.modulate = Color("f2e27a")
+	stamp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	stamp.position = Vector3(0, 1.9, 0)
+	stamp.pixel_size = 0.004
+	stamp.outline_size = 6
+	s.add_child(stamp)
 
 ## Cab and wheels on the existing van box. The box collision stays the lane block.
 func _van_shape(body: Node3D) -> void:
@@ -249,6 +286,8 @@ func _van_shape(body: Node3D) -> void:
 	Blocks.visual(body, "Cargo", Vector3(1.15, 0.0, 0.0), Vector3(6.5, 2.5, 4.5), Color("e8e4dc"))
 	Blocks.visual(body, "Cab", Vector3(-3.35, -0.1, 0.0), Vector3(2.3, 2.3, 4.4), Color("d8d3cb"))
 	Blocks.visual(body, "Windshield", Vector3(-4.42, 0.25, 0.0), Vector3(0.08, 0.85, 3.3), GLASS)
+	Blocks.visual(body, "HeadlightL", Vector3(-4.48, -0.45, -1.35), Vector3(0.08, 0.22, 0.4), Color("f4f0c8"))
+	Blocks.visual(body, "HeadlightR", Vector3(-4.48, -0.45, 1.35), Vector3(0.08, 0.22, 0.4), Color("f4f0c8"))
 	for side in [-1.0, 1.0]:
 		for along in [-2.8, 2.6]:
 			var wheel := MeshInstance3D.new()

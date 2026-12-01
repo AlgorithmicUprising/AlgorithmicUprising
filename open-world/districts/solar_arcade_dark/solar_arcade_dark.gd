@@ -123,6 +123,12 @@ func _fuses() -> void:
 	for spec in [["FuseCoinBox", COIN_BOX], ["FuseToolbox", TOOLBOX + Vector3(0.0, 0.3, 0.0)], ["FuseFixture", FIXTURE]]:
 		var f := Blocks.visual(self, str(spec[0]), spec[1], Vector3(0.12, 0.22, 0.12), Color("e0b040"))
 		f.name = str(spec[0])
+		var tube := CylinderMesh.new()
+		tube.top_radius = 0.045
+		tube.bottom_radius = 0.045
+		tube.height = 0.22
+		f.mesh = tube
+		Blocks.visual(f, "Cap", Vector3(0.0, 0.1, 0.0), Vector3(0.07, 0.035, 0.07), Color("c8c8c4"))
 
 func _dark_light() -> void:
 	# moody practicals: no fill from the sky, only what is in the room
@@ -153,6 +159,7 @@ func _lamp(n: String, at: Vector3, c: Color, energy: float, r: float) -> OmniLig
 ## A dust sheet over a cabinet. The cabinet collision is unchanged.
 func _cloth(body: Node3D) -> void:
 	Blocks.visual(body, "Cloth", Vector3(0.0, 0.12, 0.0), Vector3(1.42, 2.05, 1.32), SHEET)
+	Blocks.visual(body, "ClothSide", Vector3(0.62, -0.15, 0.05), Vector3(0.08, 1.35, 1.05), SHEET.darkened(0.16))
 	_cloth_fold(body)
 
 func _cloth_fold(body: Node3D) -> void:
