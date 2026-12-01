@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://districts/glass_row_edge/glass_row_edge.gd" id="1_gre"]
 [ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/shopper_a.png" id="2_a"]
@@ -19,6 +19,12 @@
 [ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/dumpster.png" id="17_dump"]
 [ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/skyline_dusk.png" id="18_sky"]
 [ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/shutter.png" id="20_shut"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/brick.png" id="21_brick"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/stucco.png" id="22_stucco"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/concrete.png" id="23_conc"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/metal.png" id="24_metal"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/lumen_fascia.png" id="25_fascia"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/graffiti.png" id="26_graff"]
 
 [node name="GlassRowEdge" type="Node3D"]
 script = ExtResource("1_gre")
@@ -79,3 +85,21 @@ texture = ExtResource("18_sky")
 
 [node name="Shutter" type="Sprite3D" parent="PackedArt"]
 texture = ExtResource("20_shut")
+
+[node name="Brick" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("21_brick")
+
+[node name="Stucco" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("22_stucco")
+
+[node name="Concrete" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("23_conc")
+
+[node name="Metal" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("24_metal")
+
+[node name="Fascia" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("25_fascia")
+
+[node name="Graff" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("26_graff")

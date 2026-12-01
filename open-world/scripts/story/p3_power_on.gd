@@ -347,17 +347,17 @@ static func phone_light() -> SpotLight3D:
 	var l := SpotLight3D.new()
 	l.name = "PhoneLight"
 	l.light_color = Color("fff4dc")
-	l.light_energy = 4.0
-	l.spot_range = 18.0
-	l.spot_angle = 34.0
-	l.spot_attenuation = 0.6
+	l.light_energy = 6.5
+	l.spot_range = 11.0
+	l.spot_angle = 16.0
+	l.spot_attenuation = 1.4
 	l.shadow_enabled = false
 	var handset := MeshInstance3D.new()
 	handset.name = "Handset"
 	var box := BoxMesh.new()
-	box.size = Vector3(0.07, 0.13, 0.015)
+	box.size = Vector3(0.06, 0.11, 0.012)
 	handset.mesh = box
-	handset.position = Vector3(0.05, -0.04, 0.06)
+	handset.position = Vector3(0.04, -0.02, 0.04)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color("111114")
 	mat.emission_enabled = true
@@ -365,20 +365,6 @@ static func phone_light() -> SpotLight3D:
 	mat.emission_energy_multiplier = 0.4
 	handset.material_override = mat
 	l.add_child(handset)
-	var cone := MeshInstance3D.new()
-	cone.name = "Beam"
-	var shaft := BoxMesh.new()
-	shaft.size = Vector3(1.4, 1.1, 8.0)
-	cone.mesh = shaft
-	cone.position = Vector3(0, -0.35, -4.2)
-	var haze := StandardMaterial3D.new()
-	haze.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	haze.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	haze.albedo_color = Color(1.0, 0.86, 0.55, 0.16)
-	haze.cull_mode = BaseMaterial3D.CULL_DISABLED
-	cone.material_override = haze
-	cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	l.add_child(cone)
 	return l
 
 func _ensure_phone() -> void:
@@ -399,8 +385,9 @@ func _phone_tick() -> void:
 	if not on:
 		return
 	var yaw: float = pl.camera_yaw
-	l.position = Vector3(-sin(yaw) * 0.22, 1.2, -cos(yaw) * 0.28)
-	l.rotation = Vector3(0.08, yaw, 0.0)
+	# Hand height, just to the right of his facing, so the spot leaves the phone.
+	l.position = Vector3(-sin(yaw) * 0.18 + cos(yaw) * 0.16, 1.02, -cos(yaw) * 0.22 - sin(yaw) * 0.16)
+	l.rotation = Vector3(0.18, yaw, 0.0)
 
 ## A shaft you can see, from the south windows into the room. The spot is the light; this is the cone.
 static func sweep_beam() -> MeshInstance3D:

@@ -26,6 +26,8 @@ func _ready() -> void:
 	# Eye height, so a 2.1 m door and a 1.76 m shopper share the frame with the street.
 	await _shot(cam, Vector3(146.0, 4.2, 1.5), Vector3(150.0, 2.3, 24.0), prefix + "-p2-plaza.png")
 	await _shot(cam, Vector3(137.2, 1.35, 2.3), Vector3(139.8, 1.45, 6.6), prefix + "-p2-door.png")
+	# Street level, looking east down the block so the facades recede.
+	await _shot(cam, Vector3(162.0, 2.0, 8.2), Vector3(133.0, 1.6, 9.6), prefix + "-p2-block.png")
 	# East of the van, in the lane, so the rear, the pipes and the sky are all in frame.
 	await _shot(cam, Vector3(106.0, 1.7, 28.2), Vector3(120.5, 1.85, 30.2), prefix + "-p2-alley.png")
 	row.queue_free()
@@ -52,9 +54,9 @@ func _phone_shot(room: Node3D, cam: Camera3D, prefix: String) -> void:
 	room.add_child(pl)
 	var phone := script.call("phone_light") as SpotLight3D
 	pl.add_child(phone)
-	phone.position = Vector3(0.18, 1.2, -0.32)
-	phone.rotation = Vector3(0.08, 0.0, 0.0)
-	await _shot(cam, Vector3(220.5, 1.4, -31.0), Vector3(228.4, 1.85, -24.8), prefix + "-p3-phone.png")
+	phone.position = Vector3(0.16, 1.02, -0.22)
+	phone.rotation = Vector3(0.18, 0.0, 0.0)
+	await _shot(cam, Vector3(221.0, 1.35, -30.5), Vector3(226.6, 1.55, -22.4), prefix + "-p3-phone.png")
 
 func _dusk() -> Environment:
 	var e := Environment.new()
@@ -70,6 +72,12 @@ func _dusk() -> Environment:
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color("ffe0c4")
 	e.ambient_light_energy = 0.55
+	e.fog_enabled = true
+	e.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	e.fog_density = 0.0045
+	e.fog_light_color = Color("e8cbb8")
+	e.fog_aerial_perspective = 0.45
+	e.fog_sky_affect = 0.35
 	return e
 
 func _night() -> Environment:

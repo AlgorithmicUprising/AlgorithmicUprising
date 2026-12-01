@@ -67,6 +67,16 @@ func _shell() -> void:
 		var window := Blocks.visual(self, "Window%d" % i, Vector3(220.0 + i * 6.0, 3.2, -10.28), Vector3(3.6, 1.4, 0.06), Color("5d6a70"))
 		window.material_override = _glow(Color("c4b39a"), 0.55)
 		_lamp("WindowGlow%d" % i, Vector3(220.0 + i * 6.0, 2.4, -12.2), Color("ffd2a8"), 0.85, 8.0)
+	for i in 4:
+		var nx := 218.0 + float(i) * 7.0
+		var pane := Blocks.visual(self, "NorthPane%d" % i, Vector3(nx, 3.5, -41.68), Vector3(2.4, 1.15, 0.05), Color("1a2420"))
+		pane.material_override = _glow(Color("8aa56a") if i % 2 == 0 else Color("c4a06a"), 0.45)
+		_lamp("NorthSpill%d" % i, Vector3(nx, 2.5, -39.2), Color("d8e0b0"), 0.7, 8.0)
+	var neon := Blocks.visual(self, "NeonRemnant", Vector3(232.0, 4.35, -41.64), Vector3(2.2, 0.07, 0.05), Color("e2ff3d"))
+	neon.material_override = _glow(Color("e2ff3d"), 2.2)
+	var neon_red := Blocks.visual(self, "NeonRemnantRed", Vector3(232.0, 4.15, -41.64), Vector3(1.4, 0.05, 0.05), Color("e10600"))
+	neon_red.material_override = _glow(Color("e10600"), 1.6)
+	_lamp("NeonSpill", Vector3(232.0, 3.4, -39.6), Color("e8f0a0"), 0.55, 6.0)
 	var sign := Blocks.label(self, "SOLAR ARCADE", Vector3(230.0, 4.8, -41.6), Color("6b5f58"), 64)
 	sign.name = "ArcadeSign"
 	_back_wall()
