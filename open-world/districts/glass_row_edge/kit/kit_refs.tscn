@@ -20,6 +20,7 @@
 [ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/electricity-pole.glb" id="m18"]
 [ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/electricity-wires.glb" id="m19"]
 [ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/traffic-light.glb" id="m20"]
+[ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/bench.glb" id="m21"]
 [ext_resource type="Texture2D" path="res://districts/glass_row_edge/kit/commercial-colormap.png" id="t21"]
 [ext_resource type="Texture2D" path="res://districts/glass_row_edge/kit/car-colormap.png" id="t22"]
 [ext_resource type="Texture2D" path="res://districts/glass_row_edge/kit/roads-colormap.png" id="t23"]
@@ -95,4 +96,7 @@ visible = false
 visible = false
 
 [node name="traffic_light" parent="." instance=ExtResource("m20")]
+visible = false
+
+[node name="bench" parent="." instance=ExtResource("m21")]
 visible = false

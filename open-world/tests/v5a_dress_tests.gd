@@ -12,8 +12,7 @@ func run(host: Node) -> void:
 	var shop := row.get_node("Shopper0")
 	var card := shop.get_node("Card") as Sprite3D
 	t.expect(card.texture != null and card.billboard == BaseMaterial3D.BILLBOARD_FIXED_Y, "P.2: shoppers are painted cutouts")
-	var stamp := shop.get_node("PlaceholderStamp") as Label3D
-	t.expect(bool(shop.get_meta("placeholder")) and stamp.text == "PLACEHOLDER", "P.2: unnamed shoppers are marked PLACEHOLDER")
+	t.expect(bool(shop.get_meta("placeholder")) and shop.get_node_or_null("PlaceholderStamp") == null, "P.2: unnamed shoppers stay unmarked extras, with no floating stamp")
 	var kiosk := row.get_node("MisterKiosk")
 	t.expect(kiosk.get_node_or_null("Mist") != null and kiosk.get_node_or_null("Base") != null and kiosk.get_node_or_null("Nozzle") != null, "P.2: the mister kiosk has a base, a nozzle and the mist")
 	var tag := kiosk.get_node("KioskTag") as Label3D

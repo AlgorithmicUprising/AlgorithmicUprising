@@ -8,8 +8,8 @@ func _ready() -> void:
 	var light := DirectionalLight3D.new()
 	light.name = "Sun"
 	light.rotation_degrees = Vector3(-46, 28, 0)
-	light.light_color = Color("ffc090")
-	light.light_energy = 1.15
+	light.light_color = Color("f4f1ea")
+	light.light_energy = 1.05
 	light.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	add_child(light)
 	var env := WorldEnvironment.new()
@@ -70,17 +70,17 @@ func _dusk() -> Environment:
 	proc.sky_top_color = Color("6d4f92")
 	proc.sky_horizon_color = Color("f2b07a")
 	proc.ground_horizon_color = Color("e09a6a")
-	proc.ground_bottom_color = Color("6a5348")
+	proc.ground_bottom_color = Color("3a3c40")
 	sky.sky_material = proc
 	e.background_mode = Environment.BG_SKY
 	e.sky = sky
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color("ffe0c4")
-	e.ambient_light_energy = 0.55
+	e.ambient_light_color = Color("e6e4de")
+	e.ambient_light_energy = 0.62
 	e.fog_enabled = true
 	e.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	e.fog_density = 0.0045
-	e.fog_light_color = Color("e8cbb8")
+	e.fog_density = 0.0032
+	e.fog_light_color = Color("c8c6c2")
 	e.fog_aerial_perspective = 0.45
 	e.fog_sky_affect = 0.35
 	return e

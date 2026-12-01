@@ -14,9 +14,11 @@ uniform vec4 emission_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float emission_energy = 0.0;
 
 varying vec3 wpos;
+varying vec3 wnorm;
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wnorm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
 void fragment() {
@@ -24,14 +26,22 @@ void fragment() {
 	float t = dot(tex, vec3(0.299, 0.587, 0.114));
 	t = smoothstep(0.12, 0.78, t);
 	vec3 base = mix(color_dark.rgb, color_light.rgb, t);
-	float g = clamp(1.0 - wpos.y / 7.0, 0.0, 1.0) * grime;
-	base *= 1.0 - g * 0.5;
-	float speck = fract(sin(dot(floor(wpos.xz * 3.0), vec2(12.9898, 78.233))) * 43758.5453);
-	base *= mix(0.84, 1.0, speck);
-	vec2 cell = fract(FRAGCOORD.xy * 0.2);
+	float g = clamp(1.0 - wpos.y / 8.0, 0.0, 1.0) * grime;
+	base *= 1.0 - g * 0.35;
+	float speck = fract(sin(dot(floor(wpos.xz * 2.5), vec2(12.9898, 78.233))) * 43758.5453);
+	base *= mix(0.93, 1.0, speck);
+	// World-locked dots. Screen-space halftone crawls when the camera moves.
+	vec3 an = abs(wnorm);
+	vec2 huv = wpos.xz;
+	if (an.x > an.y && an.x > an.z) {
+		huv = wpos.zy;
+	} else if (an.z > an.y) {
+		huv = wpos.xy;
+	}
+	vec2 cell = fract(huv * 4.5);
 	float disk = length(cell - vec2(0.5));
-	float dot_m = smoothstep(0.46, 0.22, disk);
-	base *= mix(1.0, mix(0.72, 1.0, dot_m), halftone);
+	float dot_m = smoothstep(0.5, 0.3, disk);
+	base *= mix(1.0, mix(0.88, 1.0, dot_m), halftone);
 	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	base *= mix(0.7, 1.0, smoothstep(0.0, 0.5, facing));
 	ALBEDO = base;

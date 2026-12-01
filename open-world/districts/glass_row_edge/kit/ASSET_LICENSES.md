@@ -7,11 +7,13 @@ Models in this folder are unmodified files from free CC0 packs. Each pack's offi
 | Kenney City Kit (Commercial) | 2.1 | https://kenney.nl/assets/city-kit-commercial | CC0 1.0 Universal | https://creativecommons.org/publicdomain/zero/1.0/ |
 | Kenney Car Kit | 3.1 | https://kenney.nl/assets/car-kit | CC0 1.0 Universal | https://creativecommons.org/publicdomain/zero/1.0/ |
 | Kenney City Kit (Roads) | 2.2 | https://kenney.nl/assets/city-kit-roads | CC0 1.0 Universal | https://creativecommons.org/publicdomain/zero/1.0/ |
+| Kenney Furniture Kit | 2.0 | https://kenney.nl/assets/furniture-kit | CC0 1.0 Universal | https://creativecommons.org/publicdomain/zero/1.0/ |
 
 Pieces used:
 
 - Commercial: `building-a`, `building-c`, `building-e`, `building-g`, `building-i`, `building-k`, `building-skyscraper-a`, `building-skyscraper-c`, `low-detail-building-wide-a`, `commercial-colormap.png`
 - Car Kit: `sedan`, `hatchback-sports`, `van`, `delivery`, `car-colormap.png`
 - Roads: `dumpster`, `light-curved`, `construction-barrier`, `construction-cone`, `electricity-pole`, `electricity-wires`, `traffic-light`, `roads-colormap.png`
+- Furniture Kit: `bench` only. No 3D fire hydrant from a verified CC0 pack is included. Kenney's RPG Urban Kit hydrant is a 2D sprite, so it was not used.
 
 Credit is voluntary under CC0. The game credits line names Kenney.

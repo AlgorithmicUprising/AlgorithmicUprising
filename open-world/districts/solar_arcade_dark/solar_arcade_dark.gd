@@ -77,8 +77,10 @@ func _shell() -> void:
 	var neon_red := Blocks.visual(self, "NeonRemnantRed", Vector3(232.0, 4.15, -41.64), Vector3(1.4, 0.05, 0.05), Color("e10600"))
 	neon_red.material_override = _glow(Color("e10600"), 1.6)
 	_lamp("NeonSpill", Vector3(232.0, 3.4, -39.6), Color("e8f0a0"), 0.55, 6.0)
-	var sign := Blocks.label(self, "SOLAR ARCADE", Vector3(230.0, 4.8, -41.6), Color("6b5f58"), 64)
+	var sign := Blocks.label(self, "SOLAR ARCADE", Vector3(230.0, 4.8, -41.55), Color("e10600"), 64)
 	sign.name = "ArcadeSign"
+	sign.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	sign.outline_size = 0
 	_back_wall()
 	_room_props()
 	add_child(_dust("RoomDust", 64, Vector3(8.0, 2.2, 10.0), Color(0.85, 0.7, 0.5, 0.45), Vector3(228.0, 2.4, -28.0)))
@@ -106,7 +108,9 @@ func _cabinets() -> void:
 
 func _counter() -> void:
 	Blocks.solid(self, "TokenCounter", Vector3(218.0, 0.55, -17.5), Vector3(4.0, 1.1, 1.0), Color("5a3f2c"))
-	var t := Blocks.label(self, "TOKENS", Vector3(218.0, 1.6, -16.9), Color("4d4038"), 30)
+	var t := Blocks.label(self, "TOKENS", Vector3(218.0, 1.25, -16.95), Color("e2ff3d"), 30)
+	t.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	t.outline_size = 0
 	t.name = "TokenSign"
 
 func _bench() -> void:
