@@ -86,6 +86,85 @@ func _ready() -> void:
 	_stairs_and_drain()
 	_screens()
 	_skyline()
+	_grit()
+
+func _grit() -> void:
+	# Xerox the shop wall and the ground so the plaza and the door carry the same grain as the kit.
+	var shop := get_node_or_null("BldgLumen/Mass") as MeshInstance3D
+	if shop != null:
+		shop.material_override = _kit_mat(STUCCO, Color("1a1814"), Color("f4f0e6"), 0.6)
+	var walk := get_node_or_null("Sidewalk") as MeshInstance3D
+	if walk != null:
+		walk.material_override = _kit_mat(WALK, Color("2a2824"), Color("f4f0e6"), 0.85)
+	_xerox_body("PlazaFloor", _kit_mat(ASPHALT, Color("101214"), Color("3a3e44"), 0.9))
+	# Wheatpaste. Flat color, no words, torn with a black strip.
+	_paste("PasteDoorY", Vector3(138.6, 1.65, 2.8), Vector2(0.55, 0.8), 0.0, Color("e2ff3d"))
+	_paste("PasteDoorR", Vector3(139.7, 1.35, 2.8), Vector2(0.42, 0.55), 0.0, Color("e10600"))
+	_paste("PasteShopR", Vector3(146.8, 1.7, 2.75), Vector2(0.7, 0.95), 0.0, Color("e10600"))
+	_paste("PasteSouth", Vector3(150.5, 2.4, 15.95), Vector2(1.1, 1.4), 0.0, Color("e2ff3d"))
+	var south_awn := Blocks.visual(self, "SouthAwning", Vector3(150.5, 3.35, 15.85), Vector3(3.4, 0.07, 0.85), Color("e10600"))
+	south_awn.material_override = _flat(Color("e10600"), 0.25)
+	# Alley walls, the dock face, and the garage face.
+	_paste("PasteAlleyA", Vector3(96.0, 2.3, 35.7), Vector2(1.0, 1.3), PI, Color("e10600"))
+	_paste("PasteAlleyB", Vector3(108.0, 1.8, 35.7), Vector2(0.8, 1.1), PI, Color("e2ff3d"))
+	_paste("PasteAlleyC", Vector3(118.0, 2.6, 22.55), Vector2(0.9, 1.2), 0.0, Color("e2ff3d"))
+	_bill(self, "AlleyGraffExtra", Vector3(100.5, 2.1, 35.72), Vector2(1.4, 1.0), GRAFF, PI, false)
+	_paste("PasteDock", Vector3(108.0, 0.85, 26.48), Vector2(1.2, 0.7), 0.0, Color("e10600"))
+	for i in 5:
+		var dock_c := Color("e10600") if i % 2 == 0 else Color("e2ff3d")
+		_paste("DockPaste%d" % i, Vector3(100.5 + float(i) * 3.4, 0.72, 26.5), Vector2(1.15, 0.8), 0.0, dock_c)
+	_paste("PasteGarage", Vector3(114.0, 1.7, 31.32), Vector2(1.3, 0.9), PI, Color("e2ff3d"))
+	for i in 4:
+		var gar_c := Color("e2ff3d") if i % 2 == 0 else Color("e10600")
+		_paste("GarPaste%d" % i, Vector3(107.5 + float(i) * 3.2, 1.55, 31.28), Vector2(1.2, 1.05), PI, gar_c)
+	# The east end of the garage deck is the flat face in the wide alley shot.
+	for i in 3:
+		var end_c := Color("e10600") if i % 2 == 0 else Color("e2ff3d")
+		var end_board := Blocks.visual(self, "GarEnd%d" % i, Vector3(120.16, 0.85 + float(i) * 0.55, 33.2), Vector3(0.04, 0.48, 0.9), end_c)
+		end_board.material_override = _flat(end_c, 0.22)
+	for i in 7:
+		var hz := Color("e2ff3d") if i % 2 == 0 else Color("121214")
+		var edge := Blocks.visual(self, "GarHazard%d" % i, Vector3(120.18, 0.4, 31.8 + float(i) * 0.5), Vector3(0.05, 0.14, 0.42), hz)
+		edge.material_override = _flat(hz, 0.2)
+	_paste("GarNearR", Vector3(118.2, 1.35, 31.15), Vector2(2.2, 1.7), PI, Color("e10600"))
+	_paste("GarNearY", Vector3(118.2, 1.15, 31.12), Vector2(1.1, 0.7), PI, Color("e2ff3d"))
+	for i in 8:
+		var hz := Color("e2ff3d") if i % 2 == 0 else Color("121214")
+		var band := Blocks.visual(self, "DockHazard%d" % i, Vector3(105.0 + float(i) * 1.5, 1.18, 26.42), Vector3(0.7, 0.1, 0.08), hz)
+		band.material_override = _flat(hz, 0.25)
+	for i in 5:
+		var stain := _decal("DockGrime%d" % i, GRIME, Vector3(106.0 + float(i) * 2.2, 0.7, 26.46), Vector2(0.9, 0.7))
+		stain.rotation.y = 0.0
+	for i in 4:
+		var bag := Blocks.visual(self, "Litter%d" % i, Vector3(134.0 + float(i) * 6.0, 0.12, 6.9), Vector3(0.32, 0.16, 0.24), Color("121214") if i % 2 == 0 else Color("e10600"))
+		bag.material_override = _flat(Color("121214") if i % 2 == 0 else Color("e10600"), 0.0)
+	for i in 4:
+		var oil := Blocks.visual(self, "Oil%d" % i, Vector3(136.0 + float(i) * 7.0, 0.025, 10.2), Vector3(1.3, 0.015, 0.7), Color("0c0c0e"))
+		var om := StandardMaterial3D.new()
+		om.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		om.albedo_color = Color(0.05, 0.05, 0.06, 0.72)
+		om.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		oil.material_override = om
+
+func _paste(node_name: String, at: Vector3, size: Vector2, yaw: float, paper: Color) -> void:
+	var board := Blocks.visual(self, node_name, at, Vector3(size.x, size.y, 0.02), paper)
+	board.rotation.y = yaw
+	board.material_override = _flat(paper, 0.2)
+	var tear := Blocks.visual(self, node_name + "Tear", at + Vector3(size.x * 0.18, -size.y * 0.32, 0.02), Vector3(size.x * 0.4, 0.05, 0.012), Color("121214"))
+	tear.rotation.y = yaw
+	tear.material_override = _flat(Color("121214"), 0.0)
+
+func _xerox_body(node_name: String, mat: Material) -> void:
+	var body := get_node_or_null(node_name)
+	if body == null:
+		return
+	if body is MeshInstance3D:
+		(body as MeshInstance3D).material_override = mat
+		return
+	for ch in body.get_children():
+		if ch is MeshInstance3D:
+			(ch as MeshInstance3D).material_override = mat
+			return
 
 func _alley() -> void:
 	# the alley floor from the pack edge (x 82) to the plaza, flush with the apron (top y = 0)
@@ -98,7 +177,7 @@ func _alley() -> void:
 	_hide_meshes(wall_s)
 	_alley_fronts()
 	Blocks.visual(self, "AlleyLane", Vector3(104.0, 0.03, 29.0), Vector3(40.0, 0.02, 0.18), Color("e2ff3d"))
-	_omni("AlleyLamp", Vector3(104.0, 5.6, 29.0), Color("e2ff3d"), 0.45, 14.0)
+	_omni("AlleyLamp", Vector3(104.0, 5.6, 29.0), Color("e2ff3d"), 1.15, 16.0)
 	_alley_dress()
 	# the van in the middle lane: you cannot go straight through
 	Blocks.solid(self, "DeliveryVan", Vector3(112.0, 1.3, 29.0), Vector3(9.0, 2.6, 4.6), Color("e8e4dc"))
@@ -324,7 +403,11 @@ func _street() -> void:
 	walk_mat.set_shader_parameter("triplanar", 1.0)
 	walk_mat.set_shader_parameter("triplanar_scale", 0.55)
 	walk_mat.set_shader_parameter("texture_mix", 0.28)
-	Blocks.visual(self, "Curb", Vector3(146.0, 0.08, 6.28), Vector3(28.0, 0.16, 0.32), Color("111114"))
+	var curb := Blocks.visual(self, "Curb", Vector3(146.0, 0.1, 6.28), Vector3(48.0, 0.18, 0.28), Color("e2ff3d"))
+	curb.material_override = _flat(Color("e2ff3d"), 0.45)
+	for i in 18:
+		var stripe := Blocks.visual(self, "Hazard%d" % i, Vector3(124.0 + float(i) * 2.4, 0.04, 6.55), Vector3(0.9, 0.02, 0.22), Color("e2ff3d") if i % 2 == 0 else Color("121214"))
+		stripe.material_override = _flat(Color("e2ff3d") if i % 2 == 0 else Color("121214"), 0.2)
 	for i in 7:
 		var stripe := Blocks.visual(self, "Crosswalk%d" % i, Vector3(142.2 + i * 0.85, 0.025, 9.2), Vector3(0.42, 0.02, 3.4), Color("e8e4da"))
 		stripe.material_override = _flat(Color("f4f1ea"), 0.0)
@@ -349,17 +432,17 @@ func _block() -> void:
 	var ink := Color("121214")
 	var paper := Color("f4f0e6")
 	var cool := Color("e4e6ea")
-	_kit_face("BldgBrick", BLDG_G, 131.2, 3.15, 11.5, 0.0, true, _kit_mat(COMM_TEX, ink, paper, 0.16))
+	_kit_face("BldgBrick", BLDG_G, 131.2, 3.15, 11.5, 0.0, true, _kit_mat(COMM_TEX, ink, paper, 0.7))
 	_bldg("BldgLumen", 142.6, 2.55, 13.2, 8.4, 2.6, STUCCO, Color("f4f0e6"), 2, 4)
-	_kit_face("BldgConcrete", BLDG_I, 154.2, 3.35, 14.5, 0.0, true, _kit_mat(COMM_TEX, ink, cool, 0.14))
-	_kit_face("BldgMetal", BLDG_C, 161.2, 2.55, 7.2, 0.0, true, _kit_mat(COMM_TEX, ink, paper, 0.12))
-	_kit_face("BldgGraff", BLDG_K, 168.2, 3.05, 10.2, 0.15, true, _kit_mat(COMM_TEX, ink, paper, 0.18))
+	_kit_face("BldgConcrete", BLDG_I, 154.2, 3.35, 14.5, 0.0, true, _kit_mat(COMM_TEX, ink, cool, 0.65))
+	_kit_face("BldgMetal", BLDG_C, 161.2, 2.55, 7.2, 0.0, true, _kit_mat(COMM_TEX, ink, paper, 0.6))
+	_kit_face("BldgGraff", BLDG_K, 168.2, 3.05, 10.2, 0.15, true, _kit_mat(COMM_TEX, ink, paper, 0.75))
 	# South side of the canyon. The face toward the street is the north face.
-	_kit_face("South0", BLDG_A, 132.0, 16.2, 9.2, PI, false, _kit_mat(COMM_TEX, ink, paper, 0.16))
-	_kit_face("South1", BLDG_E, 141.8, 16.5, 12.4, PI, false, _kit_mat(COMM_TEX, ink, cool, 0.14))
-	_kit_face("South2", BLDG_C, 151.0, 16.1, 8.0, PI, false, _kit_mat(COMM_TEX, ink, paper, 0.12))
-	_kit_face("South3", BLDG_SKY_A, 160.8, 16.6, 16.5, PI, false, _kit_mat(COMM_TEX, ink, cool, 0.12))
-	_kit_face("South4", BLDG_G, 170.2, 16.3, 11.0, PI + 0.08, false, _kit_mat(COMM_TEX, ink, paper, 0.16))
+	_kit_face("South0", BLDG_A, 132.0, 16.2, 9.2, PI, false, _kit_mat(COMM_TEX, ink, paper, 0.7))
+	_kit_face("South1", BLDG_E, 141.8, 16.5, 12.4, PI, false, _kit_mat(COMM_TEX, ink, cool, 0.65))
+	_kit_face("South2", BLDG_C, 151.0, 16.1, 8.0, PI, false, _kit_mat(COMM_TEX, ink, paper, 0.6))
+	_kit_face("South3", BLDG_SKY_A, 160.8, 16.6, 16.5, PI, false, _kit_mat(COMM_TEX, ink, cool, 0.55))
+	_kit_face("South4", BLDG_G, 170.2, 16.3, 11.0, PI + 0.08, false, _kit_mat(COMM_TEX, ink, paper, 0.7))
 	# A tall kit tower closes the east end of the view.
 	_kit_stand("BlockEnd", BLDG_SKY_C, Vector3(184.0, 0.0, 12.0), PI * 0.5, 22.0, _kit_mat(COMM_TEX, ink, cool, 0.1))
 	_bill(self, "GraffPatch", Vector3(167.6, 2.4, 3.05), Vector2(2.4, 1.35), GRAFF, 0.0, false)
@@ -372,7 +455,10 @@ func _storefront() -> void:
 	var door_y := WALK_Y + DOOR_H * 0.5
 	var door := Blocks.visual(self, "ShopDoor", Vector3(137.05, door_y, 2.72), Vector3(1.02, DOOR_H, 0.08), Color("1a120e"))
 	door.material_override = _flat(Color("140e0c"), 0.0)
-	Blocks.visual(self, "DoorFrame", Vector3(137.05, door_y, 2.64), Vector3(1.22, DOOR_H + 0.12, 0.06), Color("1a1a1c"))
+	var frame := Blocks.visual(self, "DoorFrame", Vector3(137.05, door_y, 2.64), Vector3(1.22, DOOR_H + 0.12, 0.06), Color("e10600"))
+	frame.material_override = _flat(Color("e10600"), 0.25)
+	var lintel := Blocks.visual(self, "DoorLintel", Vector3(137.05, WALK_Y + DOOR_H + 0.08, 2.7), Vector3(1.4, 0.08, 0.1), Color("e2ff3d"))
+	lintel.material_override = _flat(Color("e2ff3d"), 0.4)
 	Blocks.visual(self, "DoorGlass", Vector3(137.05, WALK_Y + 1.55, 2.77), Vector3(0.42, 0.7, 0.02), Color("9fd6e8"))
 	Blocks.visual(self, "DoorPull", Vector3(137.45, WALK_Y + 1.05, 2.78), Vector3(0.04, 0.7, 0.04), Color("c8c4bc"))
 	for i in 3:
@@ -389,7 +475,7 @@ func _storefront() -> void:
 	lit.emission_energy_multiplier = 0.45
 	var awning := Blocks.visual(self, "BoutiqueAwning", Vector3(143.4, WALK_Y + 3.95, 3.15), Vector3(8.8, 0.08, 1.2), Color("e2ff3d"))
 	awning.material_override = _flat(Color("e2ff3d"), 0.35)
-	_omni("StoreGlow", Vector3(143.4, WALK_Y + 3.3, 4.6), Color("e2ff3d"), 0.7, 6.5)
+	_omni("StoreGlow", Vector3(143.4, WALK_Y + 3.3, 4.6), Color("e2ff3d"), 1.4, 8.0)
 	_bill(self, "ShutterBay", Vector3(160.8, WALK_Y + 1.45, 2.5), Vector2(3.4, 2.6), SHUTTER, 0.0, false)
 	_car("ParkedC", Vector3(136.8, 0.0, 11.0), 0.35, Color("2c3034"), "sedan")
 
@@ -397,8 +483,10 @@ func _shop_window(node_name: String, at: Vector3) -> void:
 	var glass := Blocks.visual(self, node_name, at, Vector3(1.7, 1.45, 0.04), Color("241c16"))
 	glass.material_override = _flat(Color("ffd2a4"), 0.55)
 	Blocks.visual(self, node_name + "Curtain", at + Vector3(-0.45, 0.05, 0.03), Vector3(0.45, 1.2, 0.02), Color("efe8dc"))
-	Blocks.visual(self, node_name + "Top", at + Vector3(0, 0.78, 0.05), Vector3(1.9, 0.08, 0.08), Color("111114"))
-	Blocks.visual(self, node_name + "Bot", at + Vector3(0, -0.78, 0.05), Vector3(1.9, 0.08, 0.08), Color("111114"))
+	var top := Blocks.visual(self, node_name + "Top", at + Vector3(0, 0.78, 0.05), Vector3(1.9, 0.08, 0.08), Color("e2ff3d"))
+	top.material_override = _flat(Color("e2ff3d"), 0.35)
+	var bot := Blocks.visual(self, node_name + "Bot", at + Vector3(0, -0.78, 0.05), Vector3(1.9, 0.08, 0.08), Color("e10600"))
+	bot.material_override = _flat(Color("e10600"), 0.2)
 	Blocks.visual(self, node_name + "Sill", at + Vector3(0, -0.86, 0.16), Vector3(2.0, 0.07, 0.22), Color("e8e2d4"))
 
 func _bldg(node_name: String, x: float, face_z: float, width: float, height: float, depth: float, tex: Texture2D, tint: Color, floors: int, cols: int, flip := false) -> Node3D:
@@ -605,8 +693,8 @@ func _windows_on(origin: Vector3, width: float, top: float, cols: int, rows: int
 			Blocks.visual(self, "Punch%d_%d_%d" % [int(origin.x), r, c], Vector3(x, y, origin.z), Vector3(0.7, 1.1, 0.08), Color("0e1216"))
 
 
-func _kit_mat(tex: Texture2D, dark: Color, light: Color, grime := 0.4, glow := 0.0) -> ShaderMaterial:
-	var key := "%s|%s|%s|%.2f|%.2f" % [tex.resource_path, dark.to_html(false), light.to_html(false), grime, glow]
+func _kit_mat(tex: Texture2D, dark: Color, light: Color, grime := 0.4, glow := 0.0, use_tex := 1.0) -> ShaderMaterial:
+	var key := "%s|%s|%s|%.2f|%.2f|%.0f" % [tex.resource_path, dark.to_html(false), light.to_html(false), grime, glow, use_tex]
 	if _kit_mats.has(key):
 		return _kit_mats[key]
 	var mat := ShaderMaterial.new()
@@ -615,7 +703,8 @@ func _kit_mat(tex: Texture2D, dark: Color, light: Color, grime := 0.4, glow := 0
 	mat.set_shader_parameter("color_dark", dark)
 	mat.set_shader_parameter("color_light", light)
 	mat.set_shader_parameter("grime", grime)
-	mat.set_shader_parameter("halftone", 0.14)
+	mat.set_shader_parameter("halftone", 0.62)
+	mat.set_shader_parameter("use_tex", use_tex)
 	if glow > 0.0:
 		mat.set_shader_parameter("emission_color", light)
 		mat.set_shader_parameter("emission_energy", glow)
@@ -725,10 +814,10 @@ func _car(node_name: String, at: Vector3, yaw: float, color: Color, kind := "sed
 		length = 4.35
 	# Kit cars are long on local Z. The street runs on X, so yaw turns that axis along the curb.
 	var body := Color("f4f0e6")
-	if kind == "hatch":
-		body = Color("d4d6da")
-	elif kind == "van":
+	if kind == "sedan":
 		body = Color("e10600")
+	elif kind == "hatch":
+		body = Color("d4d6da")
 	var mat := _kit_mat(CAR_TEX, Color("121214"), body, 0.12)
 	_kit_stand(node_name, scene, at, yaw + PI * 0.5, length, mat, 2)
 
@@ -739,8 +828,8 @@ func _streetlight(node_name: String, at: Vector3) -> void:
 	light.name = node_name + "Light"
 	light.position = at + Vector3(0.0, 4.7, 0.35)
 	light.light_color = Color("e2ff3d")
-	light.light_energy = 0.9
-	light.omni_range = 11.0
+	light.light_energy = 1.7
+	light.omni_range = 14.0
 	add_child(light)
 
 func _cyl_local(parent: Node, node_name: String, at: Vector3, radius: float, length: float, rot: Vector3, color: Color) -> void:
@@ -878,7 +967,7 @@ func _hide_meshes(body: Node) -> void:
 
 ## Kit buildings stand in for the alley slabs. Feet on the lane, fronts toward the lane, depth outside it.
 func _alley_fronts() -> void:
-	var mat := _kit_mat(COMM_TEX, Color("121214"), Color("f4f0e6"), 0.16)
+	var mat := _kit_mat(COMM_TEX, Color("121214"), Color("f4f0e6"), 0.75)
 	var north: Array[PackedScene] = [BLDG_A, BLDG_C, BLDG_E, BLDG_G, BLDG_I]
 	var heights: Array[float] = [8.2, 10.4, 7.6, 9.4, 11.2]
 	for i in north.size():
