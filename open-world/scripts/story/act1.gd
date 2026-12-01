@@ -992,6 +992,9 @@ func hook(name: String) -> void:
 			if sh != null:
 				sh.visible = false
 			Kit.paint(_node("BaileyScreen"), Color("7fe0ff"))
+			var face := _node("BaileyFace") as Sprite3D
+			if face != null:
+				face.texture = Kit.resident_tex("bailey_screen_face_delighted.png")
 			host.flow.save.set_flag("cabinet_grind_the_terms")
 		"crowd":
 			_crowd()
@@ -1137,17 +1140,17 @@ func _yard() -> void:
 		return
 	var sc := Blocks.visual(root, "ShadeCloth", Vector3(-48.0, 5.5, 49.0), Vector3(22.0, 0.06, 34.0), Color("e8d8b0"))
 	sc.material_override = Kit.unshaded(Color("e8d8b0"), 0.8)
-	Blocks.visual(root, "WaterStation", Vector3(52.0, 0.6, 72.0), Vector3(2.4, 1.2, 1.0), Color("3a8ad8"))
-	Kit.sign(root, "WaterSign", "FREE WATER", Vector3(52.0, 1.8, 72.6), 0.0, Color("e8f4ff"), 40, 0.012)
+	var station := Blocks.visual(root, "WaterStation", Vector3(52.0, 0.6, 72.0), Vector3(2.4, 1.2, 1.0), Color("3a8ad8"))
+	station.visible = false
+	Kit.sign(root, "WaterSign", "FREE WATER", Vector3(52.0, 2.05, 72.6), PI, Color("e8f4ff"), 40, 0.012)
 	for k in 6:
 		Blocks.visual(root, "Cot%d" % k, Vector3(-12.0 + k * 3.0, 0.3, -56.0), Vector3(0.9, 0.4, 2.0), Color("6a7a5a"))
 	for k in 2:
 		Kit.person(root, "KidOnQuarter%d" % k, "", Vector3(-43.5 + k * 1.5, 0.0, -10.0), [Color("d84f4f"), Color("4f8bd8")][k], 1.2)
-	Kit.person(root, "Neighbor0", "NEIGHBOR (FLATS)", Vector3(25.0, 0.0, 3.0), Color("c9c2b4"), 1.7)
-	Kit.person(root, "Neighbor1", "", Vector3(26.4, 0.0, 3.4), Color("b04a6a"), 1.65)
-	Kit.person(root, "Teen0", "TEEN SKATER", Vector3(38.0, 0.0, 3.0), Color("e0b03a"), 1.6, PI)
-	Kit.person(root, "Teen1", "TEEN SKATER", Vector3(39.4, 0.0, 3.2), Color("2f8f6f"), 1.55, PI)
-	Kit.person(root, "ClinicWoman", "FREE CLINIC", Vector3(32.0, 0.0, 7.6), Color("f4f4f4"), 1.7, PI)
+	Kit.approved(root, "Neighbor0", "neighbor_flats_pose_water_station.png", 1.647, Vector3(52.0, 0.0, 72.0), 0.0, "NEIGHBOR (FLATS)")
+	Kit.approved(root, "Neighbor1", "neighbor_flats_front.png", 1.7, Vector3(26.4, 0.0, 3.4), 0.0, "", Color(0.62, 0.74, 1.0, 1))
+	Kit.approved(root, "Teen0", "teen_skaters_pose_hyped.png", 1.758, Vector3(37.5, 0.0, 3.6), PI, "TEEN SKATER")
+	Kit.approved(root, "ClinicWoman", "free_clinic_woman_pose_cool_cloth.png", 1.403, Vector3(32.0, 0.0, 7.6), PI, "FREE CLINIC")
 	Blocks.visual(root, "ClinicTable", Vector3(32.0, 0.45, 6.6), Vector3(2.0, 0.9, 0.8), Color("e8e8e8"))
 	_zero_door()
 	host.flow.save.set_flag("a1_yard_grown")
@@ -1218,7 +1221,8 @@ func _rain_crowd() -> void:
 	for i in 14:
 		Kit.person(root, "RainPerson%d" % i, "", Vector3(rng.randf_range(16.0, 48.0), 0.0, rng.randf_range(4.0, 20.0)), colors[i % colors.size()], 1.1 if i % 4 == 0 else 1.7, rng.randf() * TAU)
 	Kit.nana(root, "RainNana", Vector3(29.0, 0.0, 2.0))
-	Kit.person(root, "RainDelacroix", "MR. DELACROIX", Vector3(36.0, 0.0, 6.0), Color("c9c2b4"), 1.7)
+	Kit.approved(root, "RainDelacroix", "mr_delacroix_front.png", 1.7, Vector3(36.0, 0.0, 6.0), 0.0, "MR. DELACROIX")
+	Kit.approved(root, "RainBiscuit", "biscuit_pose_wheelbarrow.png", 0.621, Vector3(37.4, 0.0, 6.2), 0.2, "")
 
 # ------------------------------------------------------------------ 1.5 props (PLACEHOLDER blockout)
 
@@ -1392,8 +1396,8 @@ func _crowd() -> void:
 			p.rotation.z = PI * 0.5
 			p.position.y = 0.2
 	Kit.nana(root, "NanaInesNight", Vector3(218.0, 0.0, -16.0))
-	Kit.person(root, "LittleGirl", "LITTLE GIRL", Vector3(217.2, 0.0, -14.6), Color("ff9ad0"), 1.0, PI * 0.5)
-	Kit.person(root, "MrDelacroixNight", "MR. DELACROIX", Vector3(222.0, 0.0, -16.0), Color("c9c2b4"), 1.7)
+	Kit.approved(root, "LittleGirl", "little_girl_pose_looking_up.png", 1.047, Vector3(217.2, 0.0, -14.6), PI * 0.5, "LITTLE GIRL")
+	Kit.approved(root, "MrDelacroixNight", "mr_delacroix_front.png", 1.7, Vector3(222.0, 0.0, -16.0), 0.0, "MR. DELACROIX")
 	for k in 3:
 		Kit.person(root, "KidAtBailey%d" % k, "", Vector3(225.5 + k, 0.0, -14.4), colors[k], 1.1, PI)
 	var z = host.power.zero if host.power != null else null
