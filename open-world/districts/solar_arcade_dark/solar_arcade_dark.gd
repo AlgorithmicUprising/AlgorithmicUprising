@@ -55,7 +55,7 @@ func _shell() -> void:
 		Blocks.visual(self, "RoofPanel%d" % i, Vector3(x, 6.1, -26.0), Vector3(6.0, 0.2, 34.0), Color("14181e"))
 		if i == 2 or i == 4:
 			var shaft := Blocks.visual(self, "LightShaft%d" % i, Vector3(x, 3.0, -26.0), Vector3(2.6, 6.0, 2.6), Color(1.0, 0.86, 0.6))
-			shaft.material_override = _haze(Color(1.0, 0.64, 0.32, 0.08))
+			shaft.material_override = _haze(Color(1.0, 0.72, 0.42, 0.16))
 			shaft.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			var core := Blocks.visual(shaft, "Core", Vector3.ZERO, Vector3(0.32, 5.7, 0.32), Color("fff2d2"))
 			core.material_override = _haze(Color(1.0, 0.8, 0.46, 0.16))
@@ -64,7 +64,9 @@ func _shell() -> void:
 	# the side door (west end of the south wall) and the dirty south windows the sweep light passes along
 	Blocks.visual(self, "SideDoor", Vector3(214.6, 1.2, -10.3), Vector3(1.8, 2.4, 0.1), Color("3a2f2a"))
 	for i in 5:
-		Blocks.visual(self, "Window%d" % i, Vector3(220.0 + i * 6.0, 3.2, -10.28), Vector3(3.6, 1.4, 0.06), Color("5d6a70"))
+		var window := Blocks.visual(self, "Window%d" % i, Vector3(220.0 + i * 6.0, 3.2, -10.28), Vector3(3.6, 1.4, 0.06), Color("5d6a70"))
+		window.material_override = _glow(Color("c4b39a"), 0.55)
+		_lamp("WindowGlow%d" % i, Vector3(220.0 + i * 6.0, 2.4, -12.2), Color("ffd2a8"), 0.85, 8.0)
 	var sign := Blocks.label(self, "SOLAR ARCADE", Vector3(230.0, 4.8, -41.6), Color("6b5f58"), 64)
 	sign.name = "ArcadeSign"
 	_back_wall()
@@ -188,7 +190,8 @@ func _fuses() -> void:
 
 func _dark_light() -> void:
 	# moody practicals: no fill from the sky, only what is in the room
-	_lamp("DimFill", Vector3(230.0, 5.0, -26.0), Color("ffb080"), 0.85, 40.0)
+	_lamp("DimFill", Vector3(230.0, 4.2, -26.0), Color("ffc09a"), 2.1, 34.0)
+	_lamp("NorthFill", Vector3(230.0, 2.8, -36.0), Color("ffb080"), 0.7, 16.0)
 	_lamp("ExitGlow", Vector3(214.6, 2.8, -11.0), Color("ff2a1a"), 0.9, 6.0)
 	var exit := Blocks.label(self, "EXIT", Vector3(214.6, 2.75, -10.4), Color("ff3a2a"), 40)
 	exit.name = "ExitSign"
@@ -198,8 +201,9 @@ func _dark_light() -> void:
 	_lamp("CrtGlow", Vector3(245.0, 2.2, -26.6), Color("c6ff3d"), 1.1, 7.0)
 	_lamp("BenchLamp", Vector3(244.6, 2.8, -24.2), Color("ffb36b"), 0.7, 5.0)
 	_lamp("BreakerGlow", BREAKER + Vector3(1.4, 0.9, 0.0), Color("ffcf8a"), 0.45, 4.5)
-	_lamp("ShaftPool2", Vector3(227.0, 0.6, -26.0), Color("ffcf8a"), 0.35, 4.0)
-	_lamp("ShaftPool4", Vector3(239.0, 0.6, -26.0), Color("ffcf8a"), 0.35, 4.0)
+	_lamp("ShaftPool2", Vector3(227.0, 1.2, -26.0), Color("ffcf8a"), 1.15, 9.0)
+	_lamp("ShaftPool4", Vector3(239.0, 1.2, -26.0), Color("ffcf8a"), 1.15, 9.0)
+	_lamp("Emergency", Vector3(230.0, 0.4, -14.0), Color("ff2a1a"), 0.45, 10.0)
 	_lamp("CounterGlow", Vector3(218.0, 1.6, -16.4), Color("6a8cff"), 0.25, 4.0)
 
 func _lamp(n: String, at: Vector3, c: Color, energy: float, r: float) -> OmniLight3D:
@@ -338,6 +342,15 @@ func _dust(node_name: String, count: int, spread: Vector3, tint: Color, at := Ve
 	inst.multimesh = mm
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return inst
+
+static func _glow(color: Color, energy: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = color
+	m.emission_enabled = true
+	m.emission = color
+	m.emission_energy_multiplier = energy
+	return m
 
 static func _haze(c: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()

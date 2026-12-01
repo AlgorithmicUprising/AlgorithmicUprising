@@ -150,6 +150,7 @@ func tick(delta: float) -> void:
 			elif state_left <= 0.0 and host.hud.fade_alpha() > 0.99:
 				host.hud.fade_to(0.0, float(def.get("fade_s", 0.6)))
 		"play":
+			_ensure_phone()
 			sweep += delta / maxf(1.0, float(def.get("sweep_s", P3_SWEEP_S)))
 			if sweep >= 0.8 and not fired.has("sweep_close"):
 				fired["sweep_close"] = true
@@ -174,6 +175,7 @@ func tick(delta: float) -> void:
 			if state_left <= 0.0 and host.talking == "" and host.queue.is_empty():
 				_finish()
 	_sweep_tick()
+	_phone_tick()
 	_hud()
 
 ## The score box shows P.3's own state (no ZERO TIME in here): the fuse count and the sweep.
@@ -339,6 +341,66 @@ func _sweep_light() -> void:
 	l.spot_angle = 22.0
 	l.rotation = Vector3(-0.5, 0.0, 0.0)
 	sweep_light.add_child(l)
+
+## A phone flashlight on Fony. Local to the player: yaw is his look, and the cone points where he faces.
+static func phone_light() -> SpotLight3D:
+	var l := SpotLight3D.new()
+	l.name = "PhoneLight"
+	l.light_color = Color("fff4dc")
+	l.light_energy = 4.0
+	l.spot_range = 18.0
+	l.spot_angle = 34.0
+	l.spot_attenuation = 0.6
+	l.shadow_enabled = false
+	var handset := MeshInstance3D.new()
+	handset.name = "Handset"
+	var box := BoxMesh.new()
+	box.size = Vector3(0.07, 0.13, 0.015)
+	handset.mesh = box
+	handset.position = Vector3(0.05, -0.04, 0.06)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("111114")
+	mat.emission_enabled = true
+	mat.emission = Color("fff6e0")
+	mat.emission_energy_multiplier = 0.4
+	handset.material_override = mat
+	l.add_child(handset)
+	var cone := MeshInstance3D.new()
+	cone.name = "Beam"
+	var shaft := BoxMesh.new()
+	shaft.size = Vector3(1.4, 1.1, 8.0)
+	cone.mesh = shaft
+	cone.position = Vector3(0, -0.35, -4.2)
+	var haze := StandardMaterial3D.new()
+	haze.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	haze.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	haze.albedo_color = Color(1.0, 0.86, 0.55, 0.16)
+	haze.cull_mode = BaseMaterial3D.CULL_DISABLED
+	cone.material_override = haze
+	cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	l.add_child(cone)
+	return l
+
+func _ensure_phone() -> void:
+	var pl = host.player
+	if pl == null or pl.get_node_or_null("PhoneLight") != null:
+		return
+	pl.add_child(phone_light())
+
+func _phone_tick() -> void:
+	var pl = host.player
+	if pl == null:
+		return
+	var l := pl.get_node_or_null("PhoneLight") as SpotLight3D
+	if l == null:
+		return
+	var on := state == "play" or state == "found"
+	l.visible = on
+	if not on:
+		return
+	var yaw: float = pl.camera_yaw
+	l.position = Vector3(-sin(yaw) * 0.22, 1.2, -cos(yaw) * 0.28)
+	l.rotation = Vector3(0.08, yaw, 0.0)
 
 ## A shaft you can see, from the south windows into the room. The spot is the light; this is the cone.
 static func sweep_beam() -> MeshInstance3D:

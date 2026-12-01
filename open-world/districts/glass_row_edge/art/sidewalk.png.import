@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://suehoipikkx2"
-path="res://.godot/imported/plaza_stone.png-9a0af1aafa51cc30b722ff981aeba2b5.ctex"
+uid="uid://b5ihkuk8257cl"
+path="res://.godot/imported/sidewalk.png-ac5a6b3103e4b9ef186438ecfdf4d054.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://districts/glass_row_edge/art/plaza_stone.png"
-dest_files=["res://.godot/imported/plaza_stone.png-9a0af1aafa51cc30b722ff981aeba2b5.ctex"]
+source_file="res://districts/glass_row_edge/art/sidewalk.png"
+dest_files=["res://.godot/imported/sidewalk.png-ac5a6b3103e4b9ef186438ecfdf4d054.ctex"]
 
 [params]
 

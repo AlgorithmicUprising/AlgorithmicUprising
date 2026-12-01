@@ -35,7 +35,7 @@
       "zone": "GLASS ROW",
       "pack": "districts/glass_row_edge.pck",
       "scene": "res://districts/glass_row_edge/glass_row_edge.tscn",
-      "budget_bytes": 2097152,
+      "budget_bytes": 4194304,
       "cards": "res://data/loading_cards/glass_row_edge.json",
       "origin": [
         0.0,

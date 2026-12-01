@@ -10,6 +10,7 @@ func _ready() -> void:
 	light.rotation_degrees = Vector3(-46, 28, 0)
 	light.light_color = Color("ffc090")
 	light.light_energy = 1.15
+	light.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	add_child(light)
 	var env := WorldEnvironment.new()
 	env.name = "Env"
@@ -22,7 +23,9 @@ func _ready() -> void:
 	var row: Node3D = load("res://districts/glass_row_edge/glass_row_edge.tscn").instantiate()
 	add_child(row)
 	# Pulled back so the skyline above the shop is in frame, same angle for before and after.
-	await _shot(cam, Vector3(146.0, 5.0, 2.0), Vector3(146.0, 3.5, 22.0), prefix + "-p2-plaza.png")
+	# Eye height, so a 2.1 m door and a 1.76 m shopper share the frame with the street.
+	await _shot(cam, Vector3(146.0, 4.2, 1.5), Vector3(150.0, 2.3, 24.0), prefix + "-p2-plaza.png")
+	await _shot(cam, Vector3(137.2, 1.35, 2.3), Vector3(139.8, 1.45, 6.6), prefix + "-p2-door.png")
 	# East of the van, in the lane, so the rear, the pipes and the sky are all in frame.
 	await _shot(cam, Vector3(106.0, 1.7, 28.2), Vector3(120.5, 1.85, 30.2), prefix + "-p2-alley.png")
 	row.queue_free()
@@ -36,7 +39,22 @@ func _ready() -> void:
 		room.add_child(beam)
 		beam.position = Vector3(230.0, 3.2, -10.2)
 		await _shot(cam, Vector3(230.0, 2.2, -14.0), Vector3(216.5, 1.65, -24.5), prefix + "-p3-sweep.png")
+	await _phone_shot(room, cam, prefix)
 	get_tree().quit()
+
+func _phone_shot(room: Node3D, cam: Camera3D, prefix: String) -> void:
+	var script: Script = load("res://scripts/story/p3_power_on.gd")
+	if not script.has_method("phone_light"):
+		return
+	var pl: Node3D = load("res://scenes/player.tscn").instantiate()
+	pl.position = Vector3(224.0, 0.0, -23.5)
+	pl.rotation.y = 0.0
+	room.add_child(pl)
+	var phone := script.call("phone_light") as SpotLight3D
+	pl.add_child(phone)
+	phone.position = Vector3(0.18, 1.2, -0.32)
+	phone.rotation = Vector3(0.08, 0.0, 0.0)
+	await _shot(cam, Vector3(220.5, 1.4, -31.0), Vector3(228.4, 1.85, -24.8), prefix + "-p3-phone.png")
 
 func _dusk() -> Environment:
 	var e := Environment.new()
