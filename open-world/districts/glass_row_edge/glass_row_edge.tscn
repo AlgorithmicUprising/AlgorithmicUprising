@@ -1,6 +1,77 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://districts/glass_row_edge/glass_row_edge.gd" id="1_gre"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/shopper_a.png" id="2_a"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/shopper_b.png" id="3_b"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/shopper_c.png" id="4_c"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/boutique_facade.png" id="5_fac"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/alley_wall.png" id="6_wall"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/grime.png" id="7_grime"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/kiosk.png" id="8_kiosk"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/plaza_stone.png" id="9_stone"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/screen_bus.png" id="10_bus"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/screen_store.png" id="11_store"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/screen_meter.png" id="12_meter"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/van_side.png" id="13_side"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/van_rear.png" id="14_rear"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/van_cab.png" id="15_cab"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/crate_face.png" id="16_crate"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/dumpster.png" id="17_dump"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/skyline_dusk.png" id="18_sky"]
 
 [node name="GlassRowEdge" type="Node3D"]
 script = ExtResource("1_gre")
+
+[node name="PackedArt" type="Node3D" parent="."]
+visible = false
+
+[node name="A" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("2_a")
+
+[node name="B" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("3_b")
+
+[node name="C" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("4_c")
+
+[node name="Facade" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("5_fac")
+
+[node name="Wall" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("6_wall")
+
+[node name="Grime" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("7_grime")
+
+[node name="Kiosk" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("8_kiosk")
+
+[node name="Stone" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("9_stone")
+
+[node name="Bus" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("10_bus")
+
+[node name="Store" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("11_store")
+
+[node name="Meter" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("12_meter")
+
+[node name="VanSide" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("13_side")
+
+[node name="VanRear" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("14_rear")
+
+[node name="VanCab" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("15_cab")
+
+[node name="Crate" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("16_crate")
+
+[node name="Dumpster" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("17_dump")
+
+[node name="Skyline" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("18_sky")

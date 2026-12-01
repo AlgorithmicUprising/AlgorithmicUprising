@@ -351,11 +351,57 @@ static func sweep_beam() -> MeshInstance3D:
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(0.62, 0.91, 1.0, 0.28)
+	mat.albedo_color = Color(1.0, 0.72, 0.4, 0.07)
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.58, 0.24)
+	mat.emission_energy_multiplier = 0.35
 	beam.material_override = mat
+	var core := MeshInstance3D.new()
+	core.name = "Core"
+	var inner := BoxMesh.new()
+	inner.size = Vector3(0.55, 4.2, 8.6)
+	core.mesh = inner
+	core.position = Vector3(0, 0, 0)
+	var core_mat := StandardMaterial3D.new()
+	core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	core_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	core_mat.albedo_color = Color(1.0, 0.9, 0.62, 0.12)
+	core_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	core.material_override = core_mat
+	beam.add_child(core)
+	beam.add_child(_sweep_motes())
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return beam
+
+static func _sweep_motes() -> MultiMeshInstance3D:
+	var mote_tex := load("res://districts/solar_arcade_dark/art/mote.png") as Texture2D
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.28, 0.28)
+	if mote_tex != null:
+		var sm := StandardMaterial3D.new()
+		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		sm.albedo_texture = mote_tex
+		sm.albedo_color = Color(1.0, 0.86, 0.55, 0.8)
+		sm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		sm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		quad.material = sm
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = quad
+	mm.instance_count = 72
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 303
+	for i in mm.instance_count:
+		var p := Vector3(rng.randf_range(-0.9, 0.9), rng.randf_range(-3.2, 1.0), rng.randf_range(-8.4, -0.6))
+		var sc := rng.randf_range(0.45, 1.3)
+		mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(sc, sc, sc)), p))
+	var inst := MultiMeshInstance3D.new()
+	inst.name = "Dust"
+	inst.multimesh = mm
+	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return inst
 
 func _sweep_tick() -> void:
 	if sweep_light == null or not is_instance_valid(sweep_light):

@@ -14,11 +14,27 @@ extends Node3D
 const Blocks = preload("res://scripts/world_blocks.gd")
 const Pieces = preload("res://assets/library/skate_park/park_pieces.gd")
 const Palette = preload("res://scripts/palette.gd")
+const SHOP_A := preload("res://districts/glass_row_edge/art/shopper_a.png")
+const SHOP_B := preload("res://districts/glass_row_edge/art/shopper_b.png")
+const SHOP_C := preload("res://districts/glass_row_edge/art/shopper_c.png")
+const FACADE := preload("res://districts/glass_row_edge/art/boutique_facade.png")
+const ALLEY_WALL := preload("res://districts/glass_row_edge/art/alley_wall.png")
+const GRIME := preload("res://districts/glass_row_edge/art/grime.png")
+const KIOSK_ART := preload("res://districts/glass_row_edge/art/kiosk.png")
+const PLAZA_STONE := preload("res://districts/glass_row_edge/art/plaza_stone.png")
+const AD_BUS := preload("res://districts/glass_row_edge/art/screen_bus.png")
+const AD_STORE := preload("res://districts/glass_row_edge/art/screen_store.png")
+const AD_METER := preload("res://districts/glass_row_edge/art/screen_meter.png")
+const VAN_SIDE := preload("res://districts/glass_row_edge/art/van_side.png")
+const VAN_REAR := preload("res://districts/glass_row_edge/art/van_rear.png")
+const VAN_CAB := preload("res://districts/glass_row_edge/art/van_cab.png")
+const CRATE := preload("res://districts/glass_row_edge/art/crate_face.png")
+const DUMPSTER_ART := preload("res://districts/glass_row_edge/art/dumpster.png")
+const SKYLINE := preload("res://districts/glass_row_edge/art/skyline_dusk.png")
 
 const CONCRETE := Color("8e9a97")
 const ALLEY := Color("6f7472")
 const GLASS := Color("9fd6e8")
-const TOWER := Color("cfd8dc")
 const BACKS := Color("7c6f6a")
 const LIME := Color("c6ff3d")
 const SERA_BLUE := Color("9fe8ff")
@@ -38,8 +54,10 @@ func _alley() -> void:
 	# the alley floor from the pack edge (x 82) to the plaza, flush with the apron (top y = 0)
 	Blocks.solid(self, "AlleyFloor", Vector3(104.0, -0.5, 29.0), Vector3(44.0, 1.0, 14.0), ALLEY, Vector3.ZERO, 0.04)
 	# the back walls of Glass Row (north) and the garage block (south)
-	Blocks.solid(self, "AlleyWallNorth", Vector3(104.0, 4.0, 21.7), Vector3(44.0, 8.0, 0.6), BACKS)
-	Blocks.solid(self, "AlleyWallSouth", Vector3(104.0, 4.0, 36.3), Vector3(44.0, 8.0, 0.6), BACKS)
+	var wall_n := Blocks.solid(self, "AlleyWallNorth", Vector3(104.0, 4.0, 21.7), Vector3(44.0, 8.0, 0.6), BACKS)
+	var wall_s := Blocks.solid(self, "AlleyWallSouth", Vector3(104.0, 4.0, 36.3), Vector3(44.0, 8.0, 0.6), BACKS)
+	_paint(wall_n, ALLEY_WALL, true)
+	_paint(wall_s, ALLEY_WALL, true)
 	for i in 7:
 		Blocks.visual(self, "AlleyWindowN%d" % i, Vector3(88.0 + i * 5.2, 3.4, 22.08), Vector3(1.6, 1.1, 0.06), GLASS)
 		Blocks.visual(self, "AlleyWindowS%d" % i, Vector3(88.0 + i * 5.2, 3.4, 35.92), Vector3(1.6, 1.1, 0.06), GLASS.darkened(0.2))
@@ -50,16 +68,23 @@ func _alley() -> void:
 	Blocks.visual(self, "AlleyLane", Vector3(104.0, 0.03, 29.0), Vector3(40.0, 0.02, 0.12), Color("d8d2a8"))
 	for i in 3:
 		Blocks.visual(self, "AlleyDoor%d" % i, Vector3(90.0 + i * 12.0, 1.25, 22.06), Vector3(1.15, 2.3, 0.08), Color("4a342c"))
+	for i in 4:
+		var stain := _decal("AlleyGrime%d" % i, GRIME, Vector3(88.0 + i * 9.0, 2.2, 22.08), Vector2(1.8, 2.4))
+		stain.rotation.y = PI
+	_omni("AlleyLamp", Vector3(104.0, 5.2, 29.0), Color("ffb080"), 0.7, 18.0)
 	# the van in the middle lane: you cannot go straight through
 	Blocks.solid(self, "DeliveryVan", Vector3(112.0, 1.3, 29.0), Vector3(9.0, 2.6, 4.6), Color("e8e4dc"))
-	Blocks.visual(self, "VanStripe", Vector3(112.0, 1.6, 26.68), Vector3(8.6, 0.4, 0.02), SERA_BLUE)
-	var van := Blocks.label(self, "DUSK DYNAMICS · COMFORT, DELIVERED.", Vector3(112.0, 2.1, 26.6), Color("2a3a44"), 22)
+	var van := Blocks.label(self, "DUSK DYNAMICS · COMFORT, DELIVERED.", Vector3(112.0, 2.15, 31.55), Color("2a3a44"), 22)
 	van.name = "VanLabel"
 	_van_shape(get_node("DeliveryVan"))
 	var sign := Blocks.label(self, "GLASS ROW · SERVICE ALLEY", Vector3(90.0, 5.2, 22.1), Palette.LABEL, 34)
 	sign.name = "AlleySign"
 	# dumpster by the dock ramp ("over the dumpster")
 	Blocks.solid(self, "Dumpster", Vector3(96.5, 0.7, 23.2), Vector3(2.6, 1.4, 1.6), Color("3f6a4a"))
+	_dress_dumpster(get_node("Dumpster"))
+	_alley_pipes()
+	_alley_crates()
+	_alley_lamps()
 
 func _dock() -> void:
 	# (A) loading dock along the north wall: ramp up 1.2 m, a deck with a grindable south edge, a stair set down east
@@ -97,19 +122,17 @@ func _garage() -> void:
 	lbl.name = "GarageSign"
 
 func _plaza() -> void:
-	Blocks.solid(self, "PlazaFloor", Vector3(152.0, -0.5, 25.0), Vector3(52.0, 1.0, 50.0), CONCRETE, Vector3.ZERO, 0.04)
-	for i in 5:
-		for j in 4:
-			Blocks.visual(self, "PlazaTile%d_%d" % [i, j], Vector3(134.0 + i * 9.0, 0.015, 8.0 + j * 11.0), Vector3(8.6, 0.015, 10.6), Color("a3ada9") if (i + j) % 2 == 0 else Color("97a19d"))
-	# boutique frontage on the plaza's north side
+	var floor := Blocks.solid(self, "PlazaFloor", Vector3(152.0, -0.5, 25.0), Vector3(52.0, 1.0, 50.0), Color("e7e0d4"), Vector3.ZERO, 0.04)
+	_paint(floor, PLAZA_STONE, true)
+	# boutique frontage on the plaza's north side. The painting is the facade; the box is the wall.
 	Blocks.solid(self, "Boutique", Vector3(146.0, 4.0, 1.0), Vector3(24.0, 8.0, 2.0), Color("efe9df"))
-	Blocks.visual(self, "BoutiqueGlass", Vector3(146.0, 2.0, 2.02), Vector3(18.0, 3.2, 0.04), GLASS)
-	var b := Blocks.label(self, "LUMEN & LINEN · COMFORT TIERS INSIDE", Vector3(146.0, 5.6, 2.1), Color("3a3a44"), 30)
+	_facade("BoutiqueFacade", FACADE, Vector3(146.0, 4.0, 2.08), Vector2(24.0, 8.0))
+	Blocks.visual(self, "BoutiqueGlass", Vector3(146.0, 2.0, 1.2), Vector3(0.02, 0.02, 0.02), GLASS)
+	var b := Blocks.label(self, "LUMEN & LINEN · COMFORT TIERS INSIDE", Vector3(146.0, 7.6, 2.4), Color("3a3a44"), 28)
 	b.name = "BoutiqueSign"
-	Blocks.visual(self, "BoutiqueAwning", Vector3(146.0, 3.75, 2.7), Vector3(16.0, 0.08, 1.3), Color("c45a4a"))
-	Blocks.visual(self, "BoutiqueDoor", Vector3(139.2, 1.15, 2.06), Vector3(1.3, 2.2, 0.06), Color("3a2a28"))
-	for i in 4:
-		Blocks.visual(self, "BoutiqueMullion%d" % i, Vector3(140.5 + i * 3.6, 2.0, 2.05), Vector3(0.08, 3.0, 0.04), Color("efe9df"))
+	b.visible = false
+	Blocks.visual(self, "BoutiqueAwning", Vector3(146.0, 6.35, 2.7), Vector3(20.0, 0.1, 1.4), Color("8c3d32"))
+	_omni("StoreGlow", Vector3(146.0, 3.4, 5.2), Color("ffd2a8"), 1.6, 16.0)
 	# the mister kiosk: a post, a fan head, a mist cone that switches off as he passes
 	var kiosk := Node3D.new()
 	kiosk.name = "MisterKiosk"
@@ -119,6 +142,15 @@ func _plaza() -> void:
 	Blocks.solid(kiosk, "Post", Vector3(0, 1.15, 0), Vector3(0.28, 1.7, 0.28), Color("d9dde0"))
 	Blocks.visual(kiosk, "Head", Vector3(0, 2.35, 0.15), Vector3(0.9, 0.42, 0.55), Color("b8c0c6"))
 	Blocks.visual(kiosk, "Nozzle", Vector3(0, 2.05, 0.48), Vector3(0.72, 0.08, 0.1), SERA_BLUE)
+	for part in ["Base", "Head", "Nozzle"]:
+		var piece := kiosk.get_node(part)
+		if piece is MeshInstance3D:
+			piece.visible = false
+	for ch in kiosk.get_node("Post").get_children():
+		if ch is MeshInstance3D:
+			(ch as MeshInstance3D).visible = false
+	_cutout(kiosk, "Art", KIOSK_ART, 2.15, Vector3(0, 0, 0.15))
+	_omni("KioskGlow", Vector3(150.0, 2.4, 7.2), Color("9fe8ff"), 0.9, 7.0)
 	var mist := MeshInstance3D.new()
 	mist.name = "Mist"
 	var cone := CylinderMesh.new()
@@ -141,11 +173,11 @@ func _plaza() -> void:
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	tag.position = Vector3(0, 3.0, 0)
 	kiosk.add_child(tag)
-	# early shoppers. Capsules, not boxes. They are still stand-ins, not named residents.
+	# Unnamed extras. Painted stand-ins, marked PLACEHOLDER. No names and no lines.
 	var spots := [Vector3(142, 0, 7), Vector3(144.5, 0, 6.2), Vector3(156, 0, 8.5), Vector3(160, 0, 14), Vector3(138, 0, 40)]
-	var coats := [Color("d9a0b0"), Color("8fb3d9"), Color("e0d28f"), Color("a0d9b4"), Color("c8b8e8")]
+	var sheets: Array[Texture2D] = [SHOP_A, SHOP_B, SHOP_C, SHOP_A, SHOP_B]
 	for i in spots.size():
-		_shopper("Shopper%d" % i, spots[i], coats[i])
+		_shopper("Shopper%d" % i, spots[i], sheets[i])
 	# planters and a low wall line the plaza
 	for p in [Vector3(134, 0.45, 18), Vector3(134, 0.45, 32), Vector3(158, 0.45, 40)]:
 		Blocks.solid(self, "Planter%d" % int(p.z), p, Vector3(3.0, 0.9, 1.6), Color("6d6359"))
@@ -186,14 +218,14 @@ func _stairs_and_drain() -> void:
 
 func _screens() -> void:
 	# the three street screens Zero borrows (the face shows only while he talks)
-	_screen("ScreenMeter", Vector3(96.0, 1.25, 35.7), Vector3(0.0, PI, 0.0), Vector2(0.5, 0.4), "PARKING  0:00")
-	_screen("ScreenBusShelter", Vector3(138.0, 1.6, 30.0), Vector3(0.0, -PI * 0.5, 0.0), Vector2(1.6, 2.2), "SILVER TIER\nSTAY COMFORTABLE")
-	_screen("ScreenStore", Vector3(152.0, 2.2, 2.08), Vector3.ZERO, Vector2(2.4, 1.4), "NEW: COOLING\nWEAR")
+	_screen("ScreenMeter", Vector3(96.0, 1.25, 35.7), Vector3(0.0, PI, 0.0), Vector2(0.5, 0.4), "PARKING  0:00", AD_METER)
+	_screen("ScreenBusShelter", Vector3(138.0, 1.6, 30.0), Vector3(0.0, -PI * 0.5, 0.0), Vector2(1.6, 2.2), "SILVER TIER\nSTAY COMFORTABLE", AD_BUS)
+	_screen("ScreenStore", Vector3(162.0, 2.0, 9.0), Vector3.ZERO, Vector2(2.2, 1.3), "NEW: COOLING\nWEAR", AD_STORE)
 	Blocks.solid(self, "BusShelterRoof", Vector3(138.6, 2.9, 30.0), Vector3(1.8, 0.15, 4.0), Color("9aa3a8"))
 	Blocks.visual(self, "BusPostW", Vector3(138.6, 1.4, 28.2), Vector3(0.1, 2.7, 0.1), Color("6a7278"))
 	Blocks.visual(self, "BusPostE", Vector3(138.6, 1.4, 31.8), Vector3(0.1, 2.7, 0.1), Color("6a7278"))
 
-func _screen(node_name: String, pos: Vector3, rot: Vector3, size: Vector2, idle: String) -> void:
+func _screen(node_name: String, pos: Vector3, rot: Vector3, size: Vector2, idle: String, ad_tex: Texture2D) -> void:
 	var s := Node3D.new()
 	s.name = node_name
 	s.position = pos
@@ -205,9 +237,19 @@ func _screen(node_name: String, pos: Vector3, rot: Vector3, size: Vector2, idle:
 	ad.name = "Ad"
 	ad.text = idle
 	ad.font_size = 18
-	ad.modulate = SERA_BLUE
+	ad.modulate = Color(1, 1, 1, 0)
 	ad.position = Vector3(0, 0, 0.03)
 	s.add_child(ad)
+	if ad_tex != null:
+		var art := Sprite3D.new()
+		art.name = "AdArt"
+		art.texture = ad_tex
+		art.pixel_size = size.y / float(ad_tex.get_height())
+		art.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		art.shaded = false
+		art.double_sided = true
+		art.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+		ad.add_child(art)
 	var face := Label3D.new()
 	face.name = "Face"
 	face.text = ""
@@ -236,45 +278,105 @@ func _skyline() -> void:
 	var spots := [Vector3(100, 0, 8), Vector3(118, 0, 4), Vector3(150, 0, -14), Vector3(176, 0, -6), Vector3(190, 0, 30), Vector3(170, 0, 66)]
 	for i in spots.size():
 		var h := 22.0 + float(i % 3) * 9.0
-		Blocks.visual(self, "Tower%d" % i, spots[i] + Vector3(0, h * 0.5, 0), Vector3(10.0, h, 10.0), TOWER if i % 2 == 0 else GLASS.darkened(0.25))
+		var glass := Color("8ea4b4") if i % 2 == 0 else Color("6e8496")
+		Blocks.visual(self, "Tower%d" % i, spots[i] + Vector3(0, h * 0.5, 0), Vector3(10.0, h, 10.0), glass)
+	# Painted dusk skyline, just behind the roofs, so the street is not a flat void.
+	_backdrop("SkylinePlaza", Vector3(146.0, 17.2, -2.2), Vector2(56.0, 20.0), SKYLINE, 0.0)
+	_backdrop("SkyAlley", Vector3(76.0, 16.5, 29.0), Vector2(40.0, 18.0), SKYLINE, -PI * 0.5)
 
-func _shopper(node_name: String, pos: Vector3, coat: Color) -> void:
+func _shopper(node_name: String, pos: Vector3, tex: Texture2D) -> void:
 	var s := Node3D.new()
 	s.name = node_name
 	s.position = pos
 	add_child(s)
-	var body := MeshInstance3D.new()
-	body.name = "Body"
-	var cap := CapsuleMesh.new()
-	cap.radius = 0.22
-	cap.height = 1.05
-	body.mesh = cap
-	body.position = Vector3(0, 0.78, 0)
-	body.material_override = Blocks.cel(coat, 3.0, 0.16)
-	s.add_child(body)
-	var head := MeshInstance3D.new()
-	head.name = "Head"
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.16
-	sphere.height = 0.32
-	head.mesh = sphere
-	head.position = Vector3(0, 1.48, 0)
-	head.material_override = Blocks.cel(Color("e6c3a5"), 3.0, 0.1)
-	s.add_child(head)
-	# No approved sheet for the crowd. They stay capsules and say so.
+	# Generic extra. No name and no lines. The stamp says the sheet is not approved.
 	s.set_meta("placeholder", true)
+	_cutout(s, "Card", tex, 1.72, Vector3.ZERO)
 	var stamp := Label3D.new()
 	stamp.name = "PlaceholderStamp"
 	stamp.text = "PLACEHOLDER"
 	stamp.font_size = 18
 	stamp.modulate = Color("f2e27a")
 	stamp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	stamp.position = Vector3(0, 1.9, 0)
+	stamp.position = Vector3(0, 2.05, 0)
 	stamp.pixel_size = 0.004
 	stamp.outline_size = 6
 	s.add_child(stamp)
 
-## Cab and wheels on the existing van box. The box collision stays the lane block.
+func _cutout(parent: Node, node_name: String, tex: Texture2D, height: float, at: Vector3) -> Sprite3D:
+	var s := Sprite3D.new()
+	s.name = node_name
+	s.texture = tex
+	var hpx := 512.0
+	if tex != null:
+		hpx = float(tex.get_height())
+	s.pixel_size = height / hpx
+	s.centered = true
+	s.position = at + Vector3(0, height * 0.5, 0)
+	s.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	s.shaded = false
+	s.double_sided = true
+	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	s.alpha_scissor_threshold = 0.35
+	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(s)
+	return s
+
+func _facade(node_name: String, tex: Texture2D, at: Vector3, size: Vector2) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	mi.position = at
+	var q := QuadMesh.new()
+	q.size = size
+	mi.mesh = q
+	mi.material_override = Blocks.cel_textured(Color.WHITE, tex, 3.0, 0.08)
+	add_child(mi)
+	return mi
+
+func _decal(node_name: String, tex: Texture2D, at: Vector3, size: Vector2) -> Sprite3D:
+	var s := Sprite3D.new()
+	s.name = node_name
+	s.texture = tex
+	var hpx := 256.0
+	if tex != null:
+		hpx = float(tex.get_height())
+	s.pixel_size = size.y / hpx
+	s.position = at
+	s.shaded = false
+	s.double_sided = true
+	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	s.alpha_scissor_threshold = 0.2
+	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+	s.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	add_child(s)
+	return s
+
+func _paint(body: Node, tex: Texture2D, triplanar: bool) -> void:
+	var mi: MeshInstance3D = body as MeshInstance3D
+	if mi == null:
+		for ch in body.get_children():
+			if ch is MeshInstance3D:
+				mi = ch
+				break
+	if mi == null or tex == null:
+		return
+	var mat := Blocks.cel_textured(Color.WHITE, tex, 3.0, 0.16)
+	if triplanar:
+		mat.set_shader_parameter("triplanar", 1.0)
+		mat.set_shader_parameter("triplanar_scale", 0.22)
+	mi.material_override = mat
+
+func _omni(node_name: String, at: Vector3, color: Color, energy: float, radius: float) -> void:
+	var l := OmniLight3D.new()
+	l.name = node_name
+	l.position = at
+	l.light_color = color
+	l.light_energy = energy
+	l.omni_range = radius
+	add_child(l)
+
+## Painted cab, cargo and wheels on the existing van box. The box collision stays the lane block.
 func _van_shape(body: Node3D) -> void:
 	var plain: Array = []
 	for child in body.get_children():
@@ -283,24 +385,141 @@ func _van_shape(body: Node3D) -> void:
 	for child in plain:
 		(child as MeshInstance3D).visible = false
 	# Same footprint as the collision box (9 x 2.6 x 4.6). The cab is the west end, the end he approaches.
-	Blocks.visual(body, "Cargo", Vector3(1.15, 0.0, 0.0), Vector3(6.5, 2.5, 4.5), Color("e8e4dc"))
-	Blocks.visual(body, "Cab", Vector3(-3.35, -0.1, 0.0), Vector3(2.3, 2.3, 4.4), Color("d8d3cb"))
-	Blocks.visual(body, "Windshield", Vector3(-4.42, 0.25, 0.0), Vector3(0.08, 0.85, 3.3), GLASS)
-	Blocks.visual(body, "HeadlightL", Vector3(-4.48, -0.45, -1.35), Vector3(0.08, 0.22, 0.4), Color("f4f0c8"))
-	Blocks.visual(body, "HeadlightR", Vector3(-4.48, -0.45, 1.35), Vector3(0.08, 0.22, 0.4), Color("f4f0c8"))
+	_bill(body, "SideS", Vector3(0.0, 0.02, 2.34), Vector2(8.85, 2.48), VAN_SIDE, 0.0, false)
+	_bill(body, "SideN", Vector3(0.0, 0.02, -2.34), Vector2(8.85, 2.48), VAN_SIDE, PI, true)
+	_bill(body, "Rear", Vector3(4.52, 0.0, 0.0), Vector2(4.45, 2.48), VAN_REAR, PI * 0.5, false)
+	_bill(body, "Cab", Vector3(-4.52, 0.02, 0.0), Vector2(4.35, 2.42), VAN_CAB, -PI * 0.5, false)
+	Blocks.visual(body, "Roof", Vector3(0.3, 1.28, 0.0), Vector3(8.2, 0.08, 4.35), Color("d9d3c8"))
 	for side in [-1.0, 1.0]:
 		for along in [-2.8, 2.6]:
 			var wheel := MeshInstance3D.new()
 			wheel.name = "Wheel"
 			var cyl := CylinderMesh.new()
-			cyl.top_radius = 0.38
-			cyl.bottom_radius = 0.38
+			cyl.top_radius = 0.42
+			cyl.bottom_radius = 0.42
 			cyl.height = 0.28
 			wheel.mesh = cyl
 			wheel.rotation.x = PI * 0.5
-			wheel.position = Vector3(along, -1.15, side * 2.35)
+			wheel.position = Vector3(along, -1.12, side * 2.48)
 			wheel.material_override = Blocks.cel(Color("1c1c1c"), 3.0, 0.08)
 			body.add_child(wheel)
+			var hub := MeshInstance3D.new()
+			hub.name = "Hub"
+			var cap := CylinderMesh.new()
+			cap.top_radius = 0.16
+			cap.bottom_radius = 0.16
+			cap.height = 0.3
+			hub.mesh = cap
+			hub.rotation.x = PI * 0.5
+			hub.position = Vector3(along, -1.12, side * 2.62)
+			hub.material_override = Blocks.cel(Color("c8c4bc"), 3.0, 0.04)
+			body.add_child(hub)
+
+func _dress_dumpster(body: Node3D) -> void:
+	for child in body.get_children():
+		if child is MeshInstance3D:
+			(child as MeshInstance3D).visible = false
+	_bill(body, "SideS", Vector3(0.0, 0.02, 0.82), Vector2(2.52, 1.28), DUMPSTER_ART, 0.0, false)
+	_bill(body, "SideN", Vector3(0.0, 0.02, -0.82), Vector2(2.52, 1.28), DUMPSTER_ART, PI, false)
+	_bill(body, "SideE", Vector3(1.32, 0.02, 0.0), Vector2(1.52, 1.28), DUMPSTER_ART, PI * 0.5, false)
+	_bill(body, "SideW", Vector3(-1.32, 0.02, 0.0), Vector2(1.52, 1.28), DUMPSTER_ART, -PI * 0.5, false)
+	Blocks.visual(body, "Lid", Vector3(0.0, 0.72, 0.0), Vector3(2.62, 0.1, 1.62), Color("2c3130"))
+
+func _alley_pipes() -> void:
+	_cyl("AlleyPipe", Vector3(104.0, 6.35, 22.02), 0.08, 40.0, Vector3(0.0, 0.0, PI * 0.5), Color("8d969c"))
+	_cyl("AlleyPipeSouth", Vector3(104.0, 6.15, 35.98), 0.07, 36.0, Vector3(0.0, 0.0, PI * 0.5), Color("7e888e"))
+	for i in 4:
+		_cyl("Downspout%d" % i, Vector3(90.0 + i * 9.0, 3.5, 22.16), 0.06, 5.4, Vector3.ZERO, Color("6e787e"))
+		Blocks.visual(self, "PipeBracket%d" % i, Vector3(90.0 + i * 9.0, 5.4, 22.2), Vector3(0.16, 0.1, 0.22), Color("4a403c"))
+
+func _alley_crates() -> void:
+	# Visual only, against the walls, so the lane block stays the van.
+	_crate("CrateA", Vector3(98.0, 0.34, 24.55), 0.68)
+	_crate("CrateB", Vector3(98.35, 0.92, 24.4), 0.48)
+	_crate("CrateC", Vector3(109.4, 0.4, 25.15), 0.8)
+	_crate("CrateD", Vector3(118.6, 0.36, 30.85), 0.7)
+	_crate("CrateE", Vector3(118.95, 1.05, 30.7), 0.46)
+
+func _crate(node_name: String, at: Vector3, size: float) -> void:
+	var box := Blocks.visual(self, node_name, at, Vector3(size, size, size), Color("8a5a32"))
+	box.material_override = Blocks.cel_textured(Color.WHITE, CRATE, 3.0, 0.1)
+
+func _alley_lamps() -> void:
+	_sconce("Sconce96", Vector3(96.0, 4.7, 22.35), 0.0)
+	_sconce("Sconce110", Vector3(110.0, 4.7, 22.35), 0.0)
+	_sconce("Sconce122", Vector3(122.0, 4.55, 35.65), PI)
+
+func _sconce(node_name: String, at: Vector3, yaw: float) -> void:
+	var n := Node3D.new()
+	n.name = node_name
+	n.position = at
+	n.rotation.y = yaw
+	add_child(n)
+	Blocks.visual(n, "Arm", Vector3(0, 0, 0.2), Vector3(0.08, 0.08, 0.4), Color("2c2a28"))
+	Blocks.visual(n, "Hood", Vector3(0, -0.1, 0.42), Vector3(0.46, 0.14, 0.28), Color("3a342c"))
+	var bulb := Blocks.visual(n, "Bulb", Vector3(0, -0.2, 0.42), Vector3(0.18, 0.06, 0.16), Color("ffe0b0"))
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color("ffe2b8")
+	mat.emission_enabled = true
+	mat.emission = Color("ffb060")
+	mat.emission_energy_multiplier = 1.6
+	bulb.material_override = mat
+	var light := OmniLight3D.new()
+	light.name = "Light"
+	light.position = Vector3(0, -0.45, 0.7)
+	light.light_color = Color("ffb080")
+	light.light_energy = 1.15
+	light.omni_range = 8.0
+	n.add_child(light)
+
+func _cyl(node_name: String, at: Vector3, radius: float, length: float, rot: Vector3, color: Color) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	mi.position = at
+	mi.rotation = rot
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = radius
+	cyl.bottom_radius = radius
+	cyl.height = length
+	mi.mesh = cyl
+	mi.material_override = Blocks.cel(color, 3.0, 0.06)
+	add_child(mi)
+	return mi
+
+func _bill(parent: Node, node_name: String, at: Vector3, size: Vector2, tex: Texture2D, yaw: float, flip_x: bool) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	mi.position = at
+	mi.rotation.y = yaw
+	var q := QuadMesh.new()
+	q.size = size
+	mi.mesh = q
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = tex
+	mat.albedo_color = Color.WHITE
+	mat.roughness = 1.0
+	mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+	# A little self-light so the painting still reads in the alley shade.
+	mat.emission_enabled = true
+	mat.emission = Color(0.45, 0.4, 0.34)
+	mat.emission_energy_multiplier = 0.28
+	if flip_x:
+		mat.uv1_scale = Vector3(-1, 1, 1)
+		mat.uv1_offset = Vector3(1, 0, 0)
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+func _backdrop(node_name: String, at: Vector3, size: Vector2, tex: Texture2D, yaw: float) -> MeshInstance3D:
+	var mi := _bill(self, node_name, at, size, tex, yaw, false)
+	var mat := mi.material_override as StandardMaterial3D
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.emission_enabled = false
+	return mi
 
 ## The screen nodes p2_run.gd borrows, by key.
 func screen(key: String) -> Node3D:
