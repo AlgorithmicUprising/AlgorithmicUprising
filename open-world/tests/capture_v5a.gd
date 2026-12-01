@@ -33,8 +33,8 @@ func _ready() -> void:
 	await _shot(cam, Vector3(172.0, 3.6, 12.5), Vector3(128.0, 1.65, 10.4), prefix + "-p2-block.png")
 	# East of the van, in the lane, so the rear, the pipes and the sky are all in frame.
 	await _shot(cam, Vector3(106.0, 1.7, 28.2), Vector3(120.5, 1.85, 30.2), prefix + "-p2-alley.png")
-	# In the lane, east of the truck, low enough to miss the garage roof.
-	await _shot(cam, Vector3(98.0, 2.6, 28.6), Vector3(123.0, 1.65, 30.0), prefix + "-p2-alley-wide.png")
+	# North of the garage ramp, so the ramp roof stays out of the left of the frame.
+	await _shot(cam, Vector3(104.0, 1.7, 28.4), Vector3(122.0, 1.55, 26.6), prefix + "-p2-alley-wide.png")
 	row.queue_free()
 	light.light_energy = 0.12
 	env.environment = _night()

@@ -1,0 +1,98 @@
+[gd_scene load_steps=26 format=3]
+
+[ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/building-a.glb" id="m1"]
+[ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/building-c.glb" id="m2"]
+[ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/building-e.glb" id="m3"]
+[ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/building-g.glb" id="m4"]
+[ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/building-i.glb" id="m5"]
+[ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/building-k.glb" id="m6"]
+[ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/building-skyscraper-a.glb" id="m7"]
+[ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/building-skyscraper-c.glb" id="m8"]
+[ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/low-detail-building-wide-a.glb" id="m9"]
+[ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/sedan.glb" id="m10"]
+[ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/hatchback-sports.glb" id="m11"]
+[ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/van.glb" id="m12"]
+[ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/delivery.glb" id="m13"]
+[ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/dumpster.glb" id="m14"]
+[ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/light-curved.glb" id="m15"]
+[ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/construction-barrier.glb" id="m16"]
+[ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/construction-cone.glb" id="m17"]
+[ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/electricity-pole.glb" id="m18"]
+[ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/electricity-wires.glb" id="m19"]
+[ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/traffic-light.glb" id="m20"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/kit/commercial-colormap.png" id="t21"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/kit/car-colormap.png" id="t22"]
+[ext_resource type="Texture2D" path="res://districts/glass_row_edge/kit/roads-colormap.png" id="t23"]
+[ext_resource type="Shader" path="res://districts/glass_row_edge/kit/au_kit.gdshader" id="sh"]
+
+[sub_resource type="QuadMesh" id="quad"]
+
+[sub_resource type="ShaderMaterial" id="mat"]
+shader = ExtResource("sh")
+
+[node name="KitRefs" type="Node3D"]
+
+[node name="ShaderHold" type="MeshInstance3D" parent="."]
+visible = false
+mesh = SubResource("quad")
+material_override = SubResource("mat")
+
+[node name="building_a" parent="." instance=ExtResource("m1")]
+visible = false
+
+[node name="building_c" parent="." instance=ExtResource("m2")]
+visible = false
+
+[node name="building_e" parent="." instance=ExtResource("m3")]
+visible = false
+
+[node name="building_g" parent="." instance=ExtResource("m4")]
+visible = false
+
+[node name="building_i" parent="." instance=ExtResource("m5")]
+visible = false
+
+[node name="building_k" parent="." instance=ExtResource("m6")]
+visible = false
+
+[node name="building_skyscraper_a" parent="." instance=ExtResource("m7")]
+visible = false
+
+[node name="building_skyscraper_c" parent="." instance=ExtResource("m8")]
+visible = false
+
+[node name="low_detail_building_wide_a" parent="." instance=ExtResource("m9")]
+visible = false
+
+[node name="sedan" parent="." instance=ExtResource("m10")]
+visible = false
+
+[node name="hatchback_sports" parent="." instance=ExtResource("m11")]
+visible = false
+
+[node name="van" parent="." instance=ExtResource("m12")]
+visible = false
+
+[node name="delivery" parent="." instance=ExtResource("m13")]
+visible = false
+
+[node name="dumpster" parent="." instance=ExtResource("m14")]
+visible = false
+
+[node name="light_curved" parent="." instance=ExtResource("m15")]
+visible = false
+
+[node name="construction_barrier" parent="." instance=ExtResource("m16")]
+visible = false
+
+[node name="construction_cone" parent="." instance=ExtResource("m17")]
+visible = false
+
+[node name="electricity_pole" parent="." instance=ExtResource("m18")]
+visible = false
+
+[node name="electricity_wires" parent="." instance=ExtResource("m19")]
+visible = false
+
+[node name="traffic_light" parent="." instance=ExtResource("m20")]
+visible = false

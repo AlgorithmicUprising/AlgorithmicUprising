@@ -41,6 +41,32 @@ const VAN_CAB := preload("res://districts/glass_row_edge/art/van_cab.png")
 const CRATE := preload("res://districts/glass_row_edge/art/crate_face.png")
 const DUMPSTER_ART := preload("res://districts/glass_row_edge/art/dumpster.png")
 const SKYLINE := preload("res://districts/glass_row_edge/art/skyline_dusk.png")
+const KIT_SHADER := preload("res://districts/glass_row_edge/kit/au_kit.gdshader")
+const COMM_TEX := preload("res://districts/glass_row_edge/kit/commercial-colormap.png")
+const CAR_TEX := preload("res://districts/glass_row_edge/kit/car-colormap.png")
+const ROAD_TEX := preload("res://districts/glass_row_edge/kit/roads-colormap.png")
+const BLDG_A := preload("res://districts/glass_row_edge/kit/building-a.glb")
+const BLDG_C := preload("res://districts/glass_row_edge/kit/building-c.glb")
+const BLDG_E := preload("res://districts/glass_row_edge/kit/building-e.glb")
+const BLDG_G := preload("res://districts/glass_row_edge/kit/building-g.glb")
+const BLDG_I := preload("res://districts/glass_row_edge/kit/building-i.glb")
+const BLDG_K := preload("res://districts/glass_row_edge/kit/building-k.glb")
+const BLDG_SKY_A := preload("res://districts/glass_row_edge/kit/building-skyscraper-a.glb")
+const BLDG_SKY_C := preload("res://districts/glass_row_edge/kit/building-skyscraper-c.glb")
+const BLDG_FAR := preload("res://districts/glass_row_edge/kit/low-detail-building-wide-a.glb")
+const CAR_SEDAN := preload("res://districts/glass_row_edge/kit/sedan.glb")
+const CAR_HATCH := preload("res://districts/glass_row_edge/kit/hatchback-sports.glb")
+const CAR_VAN := preload("res://districts/glass_row_edge/kit/van.glb")
+const CAR_TRUCK := preload("res://districts/glass_row_edge/kit/delivery.glb")
+const PROP_DUMPSTER := preload("res://districts/glass_row_edge/kit/dumpster.glb")
+const PROP_LAMP := preload("res://districts/glass_row_edge/kit/light-curved.glb")
+const PROP_BARRIER := preload("res://districts/glass_row_edge/kit/construction-barrier.glb")
+const PROP_CONE := preload("res://districts/glass_row_edge/kit/construction-cone.glb")
+const PROP_POLE := preload("res://districts/glass_row_edge/kit/electricity-pole.glb")
+const PROP_WIRES := preload("res://districts/glass_row_edge/kit/electricity-wires.glb")
+const PROP_SIGNAL := preload("res://districts/glass_row_edge/kit/traffic-light.glb")
+
+var _kit_mats := {}
 
 const CONCRETE := Color("8e9a97")
 const ALLEY := Color("6f7472")
@@ -290,15 +316,17 @@ func _screen(node_name: String, pos: Vector3, rot: Vector3, size: Vector2, idle:
 func _skyline() -> void:
 	# Mid-ground volumes, each its own building, between the block and the painted skyline.
 	# They get lighter and cooler with distance. No single black cap.
-	_mid("MidA", Vector3(132.0, 8.0, -8.0), Vector3(8.0, 16.0, 5.0), BRICK, Color("8a5a48"))
-	_mid("MidB", Vector3(146.0, 10.0, -11.0), Vector3(10.0, 20.0, 5.0), CONCRETE_TEX, Color("9aa3ae"))
-	_mid("MidC", Vector3(160.0, 7.0, -7.5), Vector3(7.0, 14.0, 4.5), STUCCO, Color("d5cfc4"))
-	_mid("MidD", Vector3(172.0, 9.0, -12.5), Vector3(8.0, 18.0, 5.0), CONCRETE_TEX, Color("b7c0cc"))
+	var haze_ink := Color("6a6468")
+	var haze_paper := Color("c8c2bc")
+	_kit_stand("MidA", BLDG_SKY_A, Vector3(132.0, 0.0, -8.0), 0.4, 18.0, _kit_mat(COMM_TEX, haze_ink, Color("a89890"), 0.2))
+	_kit_stand("MidB", BLDG_FAR, Vector3(146.0, 0.0, -11.0), -0.2, 14.0, _kit_mat(COMM_TEX, haze_ink, haze_paper, 0.15))
+	_kit_stand("MidC", BLDG_SKY_C, Vector3(160.0, 0.0, -7.5), 0.15, 22.0, _kit_mat(COMM_TEX, haze_ink, Color("b0a8a2"), 0.15))
+	_kit_stand("MidD", BLDG_I, Vector3(172.0, 0.0, -12.5), 0.6, 16.0, _kit_mat(COMM_TEX, haze_ink, haze_paper, 0.12))
 	_haze("HazeNear", Vector3(150.0, 12.0, -15.0), Vector2(80.0, 22.0), Color(0.78, 0.7, 0.78, 0.22))
 	# The card starts low enough that the mid buildings cover its feet and the towers rise between them.
 	_backdrop("SkylinePlaza", Vector3(150.0, 16.0, -20.0), Vector2(96.0, 20.0), SKYLINE, 0.0)
 	_haze("HazeFar", Vector3(150.0, 18.0, -18.5), Vector2(90.0, 16.0), Color(0.85, 0.75, 0.8, 0.16))
-	_mid("AlleyEnd", Vector3(74.0, 5.0, 29.0), Vector3(6.0, 10.0, 14.0), BRICK, Color("6a4038"))
+	_kit_stand("AlleyEnd", BLDG_K, Vector3(74.0, 0.0, 29.0), PI * 0.5, 12.0, _kit_mat(COMM_TEX, Color("3a2420"), Color("8a5848"), 0.4))
 	_backdrop("SkyAlley", Vector3(71.5, 15.5, 29.0), Vector2(34.0, 13.0), SKYLINE, -PI * 0.5)
 
 ## Asphalt, a raised sidewalk, a curb, a worn crosswalk. Visual only, so the skate line stays on the floor slab.
@@ -328,29 +356,25 @@ func _street() -> void:
 	var bag := get_node("TrashBag") as MeshInstance3D
 	bag.material_override = _flat(Color("e10600"), 0.0)
 
-## The north block: six buildings, each its own height and skin, stepped in depth so the street is not one wall.
+## The north block. Lumen & Linen keeps its painted facade and sign. The other buildings are CC0 kit meshes.
 func _block() -> void:
-	# center x, south face z, width, height, depth, texture, tint, floors, columns
-	_bldg("BldgBrick", 131.2, 3.15, 6.4, 12.0, 3.2, BRICK, Color("a86850"), 4, 2)
+	var ink := Color("141416")
+	var paper := Color("e7e1d6")
+	var brick := Color("a85a48")
+	var concrete := Color("c4c0b6")
+	_kit_face("BldgBrick", BLDG_G, 131.2, 3.15, 11.5, 0.0, true, _kit_mat(COMM_TEX, ink, brick, 0.55))
 	_bldg("BldgLumen", 142.6, 2.55, 13.2, 8.4, 2.6, STUCCO, Color("f3efe4"), 2, 4)
-	_bldg("BldgConcrete", 153.6, 3.35, 7.6, 15.5, 3.4, CONCRETE_TEX, Color("b7b3ab"), 6, 3)
-	_bldg("BldgMetal", 160.8, 2.35, 5.4, 6.6, 2.4, METAL, Color("6a6e72"), 1, 2)
-	_bldg("BldgGraff", 167.4, 2.9, 6.2, 10.5, 3.0, BRICK, Color("7a5348"), 3, 2)
-	# The other side of the street, so a look down the block has a canyon.
-	# East of the hero view, so they read when you look down the block and stay out of the plaza camera.
-	# Full south wall of the canyon. Visual only, north face toward the street, clear of the grate.
-	_bldg("South0", 132.0, 16.2, 7.2, 9.5, 3.0, BRICK, Color("8a5848"), 3, 2, true)
-	_bldg("South1", 141.5, 16.5, 8.0, 13.0, 3.2, CONCRETE_TEX, Color("a8a49c"), 5, 3, true)
-	_bldg("South2", 151.0, 16.1, 7.4, 8.2, 2.8, STUCCO, Color("e6e0d4"), 2, 2, true)
-	_bldg("South3", 160.5, 16.6, 8.2, 15.0, 3.2, BRICK, Color("6e463c"), 5, 3, true)
-	_bldg("South4", 170.0, 16.3, 6.6, 11.0, 3.0, METAL, Color("5c6064"), 3, 2, true)
-	# Closes the east end of the view so it ends in a building.
-	_bldg("BlockEnd", 184.0, 12.0, 10.0, 18.0, 4.0, CONCRETE_TEX, Color("8e96a0"), 6, 3, false)
-	_escape("BldgBrick")
-	_ac("BldgConcrete")
-	_downspout("SpoutBrick", Vector3(134.2, 6.0, 3.2))
-	_downspout("SpoutLumen", Vector3(149.0, 4.2, 2.6))
-	_downspout("SpoutConcrete", Vector3(157.2, 7.6, 3.4))
+	_kit_face("BldgConcrete", BLDG_I, 154.2, 3.35, 14.5, 0.0, true, _kit_mat(COMM_TEX, ink, concrete, 0.4))
+	_kit_face("BldgMetal", BLDG_C, 161.2, 2.55, 7.2, 0.0, true, _kit_mat(COMM_TEX, ink, Color("8a8e92"), 0.35))
+	_kit_face("BldgGraff", BLDG_K, 168.2, 3.05, 10.2, 0.15, true, _kit_mat(COMM_TEX, ink, Color("d8d2c6"), 0.5))
+	# South side of the canyon. The face toward the street is the north face.
+	_kit_face("South0", BLDG_A, 132.0, 16.2, 9.2, PI, false, _kit_mat(COMM_TEX, ink, brick.darkened(0.08), 0.5))
+	_kit_face("South1", BLDG_E, 141.8, 16.5, 12.4, PI, false, _kit_mat(COMM_TEX, ink, concrete, 0.35))
+	_kit_face("South2", BLDG_C, 151.0, 16.1, 8.0, PI, false, _kit_mat(COMM_TEX, ink, paper, 0.4))
+	_kit_face("South3", BLDG_SKY_A, 160.8, 16.6, 16.5, PI, false, _kit_mat(COMM_TEX, ink, Color("9aa0a6"), 0.3))
+	_kit_face("South4", BLDG_G, 170.2, 16.3, 11.0, PI + 0.08, false, _kit_mat(COMM_TEX, ink, Color("6a6248"), 0.45))
+	# A tall kit tower closes the east end of the view.
+	_kit_stand("BlockEnd", BLDG_SKY_C, Vector3(184.0, 0.0, 12.0), PI * 0.5, 22.0, _kit_mat(COMM_TEX, ink, Color("b7b3ab"), 0.25))
 	_bill(self, "GraffPatch", Vector3(167.6, 2.4, 3.05), Vector2(2.4, 1.35), GRAFF, 0.0, false)
 	for i in 4:
 		var stain := _decal("FacadeGrime%d" % i, GRIME, Vector3(132.0 + i * 9.0, 1.3, 3.2), Vector2(1.4, 1.6))
@@ -595,100 +619,139 @@ func _windows_on(origin: Vector3, width: float, top: float, cols: int, rows: int
 			var y := 1.6 + r * (top / float(rows))
 			Blocks.visual(self, "Punch%d_%d_%d" % [int(origin.x), r, c], Vector3(x, y, origin.z), Vector3(0.7, 1.1, 0.08), Color("0e1216"))
 
-func _car(node_name: String, at: Vector3, yaw: float, color: Color, kind := "sedan") -> void:
-	var n := Node3D.new()
-	n.name = node_name
-	n.position = at
-	n.rotation.y = yaw
-	add_child(n)
-	var length := 4.45
-	var cabin_x := -0.15
-	var cabin_len := 2.05
-	var cabin_h := 0.46
-	if kind == "hatch":
-		length = 3.85
-		cabin_x = -0.05
-		cabin_len = 2.15
-		cabin_h = 0.5
-	elif kind == "van":
-		length = 4.15
-		cabin_x = 0.15
-		cabin_len = 2.6
-		cabin_h = 0.85
-	var half := length * 0.5
-	Blocks.visual(n, "Rocker", Vector3(0, 0.22, 0), Vector3(length - 0.15, 0.16, 1.62), color.darkened(0.22))
-	Blocks.visual(n, "Body", Vector3(0.05, 0.48, 0), Vector3(length - 0.35, 0.38, 1.58), color)
-	Blocks.visual(n, "Hood", Vector3(half - 0.7, 0.58, 0), Vector3(1.05, 0.16, 1.48), color.lightened(0.04))
-	if kind != "hatch" and kind != "van":
-		Blocks.visual(n, "Trunk", Vector3(-half + 0.55, 0.58, 0), Vector3(0.85, 0.22, 1.48), color.darkened(0.04))
-	var cabin_y := 0.78 + cabin_h * 0.35
-	if kind == "van":
-		cabin_y = 1.05
-	Blocks.visual(n, "Cabin", Vector3(cabin_x, cabin_y, 0), Vector3(cabin_len, cabin_h, 1.42), color.lightened(0.06))
-	var glass := Blocks.visual(n, "Glass", Vector3(cabin_x, cabin_y + 0.04, 0), Vector3(cabin_len - 0.25, cabin_h * 0.62, 1.32), Color("1a2830"))
-	glass.material_override = _flat(Color("8eb4c4"), 0.18)
-	Blocks.visual(n, "Seam", Vector3(cabin_x + 0.15, 0.5, 0.8), Vector3(0.02, 0.42, 0.02), color.darkened(0.35))
-	Blocks.visual(n, "Seam2", Vector3(cabin_x + 0.15, 0.5, -0.8), Vector3(0.02, 0.42, 0.02), color.darkened(0.35))
-	Blocks.visual(n, "BumperF", Vector3(half - 0.06, 0.28, 0), Vector3(0.1, 0.16, 1.5), Color("c8c4bc"))
-	Blocks.visual(n, "BumperR", Vector3(-half + 0.06, 0.28, 0), Vector3(0.08, 0.14, 1.45), Color("2a2a2c"))
-	var head_l := Blocks.visual(n, "HeadL", Vector3(half - 0.02, 0.48, -0.52), Vector3(0.06, 0.12, 0.26), Color("fff1c4"))
-	head_l.material_override = _flat(Color("fff1c4"), 0.8)
-	var head_r := Blocks.visual(n, "HeadR", Vector3(half - 0.02, 0.48, 0.52), Vector3(0.06, 0.12, 0.26), Color("fff1c4"))
-	head_r.material_override = _flat(Color("fff1c4"), 0.8)
-	var tail_l := Blocks.visual(n, "TailL", Vector3(-half + 0.02, 0.5, -0.55), Vector3(0.05, 0.1, 0.24), Color("e10600"))
-	tail_l.material_override = _flat(Color("e10600"), 0.4)
-	var tail_r := Blocks.visual(n, "TailR", Vector3(-half + 0.02, 0.5, 0.55), Vector3(0.05, 0.1, 0.24), Color("e10600"))
-	tail_r.material_override = _flat(Color("e10600"), 0.4)
-	Blocks.visual(n, "Grille", Vector3(half - 0.04, 0.4, 0), Vector3(0.04, 0.12, 0.55), Color("1a1a1c"))
-	for side in [-1.0, 1.0]:
-		Blocks.visual(n, "Mirror", Vector3(0.85, cabin_y, side * 0.78), Vector3(0.14, 0.1, 0.06), Color("d8d4cc"))
-		for along in [-1.15, 1.2]:
-			var wx: float = float(along) * (length / 4.6)
-			Blocks.visual(n, "Arch", Vector3(wx, 0.38, side * 0.9), Vector3(0.78, 0.18, 0.1), Color("111111"))
-			_wheel(n, Vector3(wx, 0.3, side * 0.86))
-	# A dirt band along the rocker so the body is not showroom-clean.
-	Blocks.visual(n, "Grime", Vector3(0, 0.16, 0), Vector3(length - 0.4, 0.08, 1.66), Color("2a241c"))
 
-func _wheel(parent: Node, at: Vector3) -> void:
-	var tire := MeshInstance3D.new()
-	tire.name = "Tire"
-	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.3
-	cyl.bottom_radius = 0.3
-	cyl.height = 0.18
-	tire.mesh = cyl
-	tire.rotation.x = PI * 0.5
-	tire.position = at
-	tire.material_override = _flat(Color("141414"), 0.0)
-	parent.add_child(tire)
-	var hub := MeshInstance3D.new()
-	hub.name = "Hub"
-	var cap := CylinderMesh.new()
-	cap.top_radius = 0.13
-	cap.bottom_radius = 0.13
-	cap.height = 0.2
-	hub.mesh = cap
-	hub.rotation.x = PI * 0.5
-	hub.position = at + Vector3(0, 0, 0.02 if at.z > 0.0 else -0.02)
-	hub.material_override = _flat(Color("c8c6c0"), 0.1)
-	parent.add_child(hub)
+func _kit_mat(tex: Texture2D, dark: Color, light: Color, grime := 0.4, glow := 0.0) -> ShaderMaterial:
+	var key := "%s|%s|%s|%.2f|%.2f" % [tex.resource_path, dark.to_html(false), light.to_html(false), grime, glow]
+	if _kit_mats.has(key):
+		return _kit_mats[key]
+	var mat := ShaderMaterial.new()
+	mat.shader = KIT_SHADER
+	mat.set_shader_parameter("kit_tex", tex)
+	mat.set_shader_parameter("color_dark", dark)
+	mat.set_shader_parameter("color_light", light)
+	mat.set_shader_parameter("grime", grime)
+	mat.set_shader_parameter("halftone", 0.28)
+	if glow > 0.0:
+		mat.set_shader_parameter("emission_color", light)
+		mat.set_shader_parameter("emission_energy", glow)
+	_kit_mats[key] = mat
+	return mat
+
+func _paint_kit(n: Node, mat: Material) -> void:
+	if n is MeshInstance3D:
+		var mi := n as MeshInstance3D
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for c in n.get_children():
+		_paint_kit(c, mat)
+
+func _local_aabb(n: Node3D) -> AABB:
+	var out := AABB()
+	var first := true
+	var stack: Array[Node] = [n]
+	while stack.size() > 0:
+		var node: Node = stack.pop_back()
+		if node is MeshInstance3D:
+			var mi := node as MeshInstance3D
+			var xf := n.global_transform.affine_inverse() * mi.global_transform
+			var bb: AABB = xf * mi.get_aabb()
+			out = bb if first else out.merge(bb)
+			first = false
+		for c in node.get_children():
+			stack.append(c)
+	return out
+
+func _world_aabb(n: Node3D) -> AABB:
+	var out := AABB()
+	var first := true
+	for c in n.find_children("*", "MeshInstance3D", true, false):
+		var mi := c as MeshInstance3D
+		var bb: AABB = mi.global_transform * mi.get_aabb()
+		out = bb if first else out.merge(bb)
+		first = false
+	if n is MeshInstance3D:
+		var self_bb: AABB = (n as MeshInstance3D).global_transform * (n as MeshInstance3D).get_aabb()
+		out = self_bb if first else out.merge(self_bb)
+	return out
+
+func _kit_spawn(scene: PackedScene, node_name: String, mat: Material) -> Node3D:
+	var n := scene.instantiate() as Node3D
+	n.name = node_name
+	add_child(n)
+	_paint_kit(n, mat)
+	return n
+
+## axis 0/1/2 picks which local size becomes `target`. The mesh then sits with its feet on at.y.
+func _kit_stand(node_name: String, scene: PackedScene, at: Vector3, yaw: float, target: float, mat: Material, axis := 1) -> Node3D:
+	var n := _kit_spawn(scene, node_name, mat)
+	n.scale = Vector3.ONE
+	n.rotation = Vector3.ZERO
+	var bb := _local_aabb(n)
+	var dim := bb.size.y
+	if axis == 0:
+		dim = bb.size.x
+	elif axis == 2:
+		dim = bb.size.z
+	n.scale = Vector3.ONE * (target / maxf(dim, 0.001))
+	n.rotation.y = yaw
+	var world := _world_aabb(n)
+	n.global_position += Vector3(at.x - world.get_center().x, at.y - world.position.y, at.z - world.get_center().z)
+	return n
+
+## North buildings face +Z. South buildings (yaw around PI) face -Z. `front_max_z` picks which side meets face_z.
+func _kit_face(node_name: String, scene: PackedScene, x: float, face_z: float, height: float, yaw: float, front_max_z: bool, mat: Material) -> Node3D:
+	var n := _kit_stand(node_name, scene, Vector3(x, 0.0, face_z), yaw, height, mat, 1)
+	var world := _world_aabb(n)
+	var face: float = (world.position.z + world.size.z) if front_max_z else world.position.z
+	n.global_position += Vector3(0.0, 0.0, face_z - face)
+	return n
+
+func _kit_instances(node_name: String, scene: PackedScene, xforms: Array[Transform3D], mat: Material) -> void:
+	if xforms.is_empty():
+		return
+	var src := scene.instantiate()
+	var mis := src.find_children("*", "MeshInstance3D", true, false)
+	if mis.is_empty():
+		src.free()
+		return
+	var mesh: Mesh = (mis[0] as MeshInstance3D).mesh
+	src.free()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = xforms.size()
+	for i in xforms.size():
+		mm.set_instance_transform(i, xforms[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = node_name
+	mmi.multimesh = mm
+	mmi.material_override = mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mmi)
+
+func _car(node_name: String, at: Vector3, yaw: float, color: Color, kind := "sedan") -> void:
+	var scene := CAR_SEDAN
+	var length := 4.25
+	if kind == "hatch":
+		scene = CAR_HATCH
+		length = 3.85
+	elif kind == "van":
+		scene = CAR_VAN
+		length = 4.35
+	# Kit cars are long on local Z. The street runs on X, so yaw turns that axis along the curb.
+	var mat := _kit_mat(CAR_TEX, Color("161616"), color.lerp(Color("e8e2d4"), 0.62), 0.28)
+	_kit_stand(node_name, scene, at, yaw + PI * 0.5, length, mat, 2)
 
 func _streetlight(node_name: String, at: Vector3) -> void:
-	var n := Node3D.new()
-	n.name = node_name
-	n.position = at
-	add_child(n)
-	_cyl_local(n, "Pole", Vector3(0, 2.3, 0), 0.07, 4.6, Vector3.ZERO, Color("111114"))
-	Blocks.visual(n, "Arm", Vector3(0, 4.55, 0.7), Vector3(0.08, 0.08, 1.5), Color("111114"))
-	var head := Blocks.visual(n, "Head", Vector3(0, 4.42, 1.35), Vector3(0.55, 0.12, 0.28), Color("e2ff3d"))
-	head.material_override = _flat(Color("e2ff3d"), 1.4)
+	var mat := _kit_mat(ROAD_TEX, Color("141416"), Color("d8d4c8"), 0.12, 0.0)
+	_kit_stand(node_name, PROP_LAMP, at, 0.0, 5.4, mat, 1)
 	var light := OmniLight3D.new()
-	light.name = "Light"
-	light.position = Vector3(0, 4.2, 1.2)
+	light.name = node_name + "Light"
+	light.position = at + Vector3(0.0, 4.7, 0.35)
 	light.light_color = Color("fff1c8")
-	light.light_energy = 1.3
+	light.light_energy = 1.1
 	light.omni_range = 11.0
-	n.add_child(light)
+	add_child(light)
 
 func _cyl_local(parent: Node, node_name: String, at: Vector3, radius: float, length: float, rot: Vector3, color: Color) -> void:
 	var mi := MeshInstance3D.new()
@@ -825,6 +888,7 @@ func _omni(node_name: String, at: Vector3, color: Color, energy: float, radius: 
 	add_child(l)
 
 ## Painted cab, cargo and wheels on the existing van box. The box collision stays the lane block.
+## The delivery model sits in the lane. The box collision stays the lane block, and Cab stays for the test.
 func _van_shape(body: Node3D) -> void:
 	var plain: Array = []
 	for child in body.get_children():
@@ -832,68 +896,27 @@ func _van_shape(body: Node3D) -> void:
 			plain.append(child)
 	for child in plain:
 		(child as MeshInstance3D).visible = false
-	# Box truck in the collision footprint (9 x 2.6 x 4.6). Cab is the west end. The node named Cab stays.
-	var cargo := Color("e4dcc8")
-	var cab_c := Color("c8c2b4")
-	Blocks.visual(body, "Cargo", Vector3(1.15, 0.05, 0), Vector3(6.2, 2.35, 2.35), cargo)
-	Blocks.visual(body, "CargoRib", Vector3(1.15, 0.15, 1.16), Vector3(6.0, 0.06, 0.04), cargo.darkened(0.15))
-	Blocks.visual(body, "CargoRib2", Vector3(1.15, 0.15, -1.16), Vector3(6.0, 0.06, 0.04), cargo.darkened(0.15))
-	# Roll-up cargo face on the east end: ribs, a latch, a step bumper, and a plate.
-	for i in 8:
-		Blocks.visual(body, "RollRib%d" % i, Vector3(4.24, -0.9 + float(i) * 0.26, 0), Vector3(0.05, 0.05, 2.15), cargo.darkened(0.14))
-	Blocks.visual(body, "RollTrackL", Vector3(4.22, 0.05, -1.08), Vector3(0.06, 2.2, 0.06), Color("2a2a2c"))
-	Blocks.visual(body, "RollTrackR", Vector3(4.22, 0.05, 1.08), Vector3(0.06, 2.2, 0.06), Color("2a2a2c"))
-	Blocks.visual(body, "Latch", Vector3(4.32, -0.05, 0.22), Vector3(0.08, 0.18, 0.1), Color("1a1a1c"))
-	Blocks.visual(body, "Step", Vector3(4.38, -1.08, 0), Vector3(0.24, 0.12, 2.25), Color("2a2a2c"))
-	var plate := Blocks.visual(body, "Plate", Vector3(4.3, -0.62, 0), Vector3(0.04, 0.22, 0.46), Color("f4efe4"))
-	plate.material_override = _flat(Color("f4efe4"), 0.15)
-	Blocks.visual(body, "TailL", Vector3(4.28, -0.55, -0.85), Vector3(0.06, 0.18, 0.32), Color("e10600"))
-	Blocks.visual(body, "TailR", Vector3(4.28, -0.55, 0.85), Vector3(0.06, 0.18, 0.32), Color("e10600"))
-	Blocks.visual(body, "Cab", Vector3(-2.85, -0.15, 0), Vector3(2.15, 1.85, 2.2), cab_c)
-	Blocks.visual(body, "Hood", Vector3(-3.85, -0.55, 0), Vector3(1.15, 0.85, 2.05), cab_c.darkened(0.04))
-	var wind := Blocks.visual(body, "Windshield", Vector3(-3.55, 0.35, 0), Vector3(0.9, 0.7, 1.9), Color("1a2830"))
-	wind.material_override = _flat(Color("9ec4d4"), 0.2)
-	Blocks.visual(body, "Grille", Vector3(-4.42, -0.45, 0), Vector3(0.06, 0.35, 1.1), Color("1a1a1c"))
-	Blocks.visual(body, "HeadL", Vector3(-4.44, -0.55, -0.7), Vector3(0.06, 0.16, 0.28), Color("fff1c4"))
-	Blocks.visual(body, "HeadR", Vector3(-4.44, -0.55, 0.7), Vector3(0.06, 0.16, 0.28), Color("fff1c4"))
-	Blocks.visual(body, "Bumper", Vector3(-4.48, -0.95, 0), Vector3(0.1, 0.18, 2.0), Color("2a2a2c"))
-	for side in [-1.0, 1.0]:
-		Blocks.visual(body, "Mirror", Vector3(-3.2, 0.35, side * 1.25), Vector3(0.22, 0.16, 0.08), Color("111114"))
-	for side in [-1.0, 1.0]:
-		for along in [-2.8, 2.6]:
-			var wheel := MeshInstance3D.new()
-			wheel.name = "Wheel"
-			var cyl := CylinderMesh.new()
-			cyl.top_radius = 0.42
-			cyl.bottom_radius = 0.42
-			cyl.height = 0.28
-			wheel.mesh = cyl
-			wheel.rotation.x = PI * 0.5
-			wheel.position = Vector3(along, -1.12, side * 2.48)
-			wheel.material_override = Blocks.cel(Color("1c1c1c"), 3.0, 0.08)
-			body.add_child(wheel)
-			var hub := MeshInstance3D.new()
-			hub.name = "Hub"
-			var cap := CylinderMesh.new()
-			cap.top_radius = 0.16
-			cap.bottom_radius = 0.16
-			cap.height = 0.3
-			hub.mesh = cap
-			hub.rotation.x = PI * 0.5
-			hub.position = Vector3(along, -1.12, side * 2.62)
-			hub.material_override = Blocks.cel(Color("c8c4bc"), 3.0, 0.04)
-			body.add_child(hub)
+	var cab := Node3D.new()
+	cab.name = "Cab"
+	body.add_child(cab)
+	var mat := _kit_mat(CAR_TEX, Color("2a241c"), Color("e4dcc8"), 0.5)
+	# Local +Z is the cab. Point that west so the cargo face looks down the lane toward the plaza.
+	_kit_stand("BoxTruck", CAR_TRUCK, Vector3(112.0, 0.0, 29.0), -PI * 0.5, 6.8, mat, 2)
 
 func _furniture() -> void:
-	# Hydrant, boxes, bollards, a bench, and wires. All visual, on the curb line.
-	var hydrant := Blocks.visual(self, "Hydrant", Vector3(136.4, 0.42, 6.7), Vector3(0.28, 0.55, 0.22), Color("e10600"))
-	hydrant.material_override = _flat(Color("e10600"), 0.15)
-	Blocks.visual(self, "NewsBox", Vector3(144.2, 0.55, 6.45), Vector3(0.45, 0.7, 0.35), Color("1a1a1c"))
-	Blocks.visual(self, "Bench", Vector3(151.5, 0.38, 5.7), Vector3(1.5, 0.08, 0.42), Color("5a4638"))
-	Blocks.visual(self, "BenchLegL", Vector3(150.9, 0.2, 5.7), Vector3(0.08, 0.32, 0.36), Color("2a2a2c"))
-	Blocks.visual(self, "BenchLegR", Vector3(152.1, 0.2, 5.7), Vector3(0.08, 0.32, 0.36), Color("2a2a2c"))
+	# CC0 street props along the curb. Cones share one mesh.
+	var cone_mat := _kit_mat(ROAD_TEX, Color("1a1a1c"), Color("e10600"), 0.05)
+	var barrier_mat := _kit_mat(ROAD_TEX, Color("1a1a1c"), Color("e8e2d4"), 0.2)
+	var cone_xf: Array[Transform3D] = []
 	for i in 8:
-		Blocks.visual(self, "Bollard%d" % i, Vector3(133.0 + i * 5.2, 0.38, 6.85), Vector3(0.14, 0.62, 0.14), Color("d8d4cc"))
+		var s := 0.72 / 0.09
+		var basis := Basis(Vector3.UP, float(i) * 0.4).scaled(Vector3.ONE * s)
+		cone_xf.append(Transform3D(basis, Vector3(138.5 + i * 4.6, 0.0, 7.35)))
+	_kit_instances("CurbCones", PROP_CONE, cone_xf, cone_mat)
+	_kit_stand("NewsBox", PROP_BARRIER, Vector3(144.2, 0.0, 6.35), 0.2, 0.85, barrier_mat, 1)
+	_kit_stand("Bench", PROP_BARRIER, Vector3(151.5, 0.0, 5.9), PI * 0.5, 0.7, barrier_mat, 0)
+	var signal_mat := _kit_mat(ROAD_TEX, Color("141416"), Color("e8e2d4"), 0.1, 0.15)
+	_kit_stand("Signal", PROP_SIGNAL, Vector3(168.5, 0.0, 6.4), PI, 3.2, signal_mat, 1)
 	for i in 6:
 		var puddle := Blocks.visual(self, "Puddle%d" % i, Vector3(134.0 + i * 6.5, 0.02, 9.5 + (i % 2) * 1.2), Vector3(1.4, 0.015, 0.7), Color("1a1c22"))
 		puddle.material_override = _flat(Color(0.15, 0.16, 0.18, 0.0), 0.0)
@@ -927,9 +950,11 @@ func _alley_dress() -> void:
 	_bill(self, "AlleyGraffN", Vector3(108.5, 2.6, 22.16), Vector2(2.2, 1.3), GRAFF, 0.0, false)
 	_bill(self, "AlleyGraffS", Vector3(96.0, 3.2, 35.95), Vector2(1.8, 1.1), GRAFF, PI, false)
 	# Extra dumpster and trash, visual, against the walls.
-	Blocks.visual(self, "DumpsterB", Vector3(120.5, 0.7, 34.4), Vector3(2.4, 1.3, 1.4), Color("2f4a38"))
-	Blocks.visual(self, "AlleyTrash", Vector3(99.2, 0.22, 33.8), Vector3(0.7, 0.35, 0.5), Color("1a1a1c"))
-	Blocks.visual(self, "AlleyBag", Vector3(107.4, 0.18, 23.4), Vector3(0.4, 0.28, 0.32), Color("e10600"))
+	var alley_mat := _kit_mat(ROAD_TEX, Color("1c2420"), Color("6a7a62"), 0.35)
+	_kit_stand("DumpsterB", PROP_DUMPSTER, Vector3(120.5, 0.0, 34.2), 0.4, 1.35, alley_mat, 1)
+	_kit_stand("AlleyPole", PROP_POLE, Vector3(92.0, 0.0, 26.5), 0.0, 6.5, _kit_mat(ROAD_TEX, Color("1a1a1c"), Color("3a3e42"), 0.2), 1)
+	_kit_stand("AlleyWires", PROP_WIRES, Vector3(108.0, 6.4, 29.0), 0.0, 8.0, _kit_mat(ROAD_TEX, Color("111114"), Color("2a2a2c"), 0.0), 0)
+	_kit_stand("AlleyBarrier", PROP_BARRIER, Vector3(99.2, 0.0, 33.6), 0.6, 0.9, _kit_mat(ROAD_TEX, Color("1a1a1c"), Color("e8e2d4"), 0.15), 1)
 	for i in 4:
 		var puddle := Blocks.visual(self, "AlleyPuddle%d" % i, Vector3(90.0 + i * 8.0, 0.02, 29.4), Vector3(1.6, 0.012, 0.8), Color("111318"))
 		var pm := StandardMaterial3D.new()
@@ -956,6 +981,10 @@ func _dress_dumpster(body: Node3D) -> void:
 	_bill(body, "SideE", Vector3(1.32, 0.02, 0.0), Vector2(1.52, 1.28), DUMPSTER_ART, PI * 0.5, false)
 	_bill(body, "SideW", Vector3(-1.32, 0.02, 0.0), Vector2(1.52, 1.28), DUMPSTER_ART, -PI * 0.5, false)
 	Blocks.visual(body, "Lid", Vector3(0.0, 0.72, 0.0), Vector3(2.62, 0.1, 1.62), Color("2c3130"))
+	for child in body.get_children():
+		if child is MeshInstance3D or child is Sprite3D:
+			(child as Node3D).visible = false
+	_kit_stand("DumpsterModel", PROP_DUMPSTER, Vector3(96.5, 0.0, 23.2), 0.15, 1.45, _kit_mat(ROAD_TEX, Color("1a2420"), Color("3f6a4a"), 0.4), 1)
 
 func _alley_pipes() -> void:
 	_cyl("AlleyPipe", Vector3(104.0, 6.35, 22.02), 0.08, 40.0, Vector3(0.0, 0.0, PI * 0.5), Color("8d969c"))

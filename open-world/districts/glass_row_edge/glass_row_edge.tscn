@@ -1,6 +1,7 @@
-[gd_scene load_steps=30 format=3]
+[gd_scene load_steps=31 format=3]
 
 [ext_resource type="Script" path="res://districts/glass_row_edge/glass_row_edge.gd" id="1_gre"]
+[ext_resource type="PackedScene" path="res://districts/glass_row_edge/kit/kit_refs.tscn" id="kit_refs"]
 [ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/shopper_a.png" id="2_a"]
 [ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/shopper_b.png" id="3_b"]
 [ext_resource type="Texture2D" path="res://districts/glass_row_edge/art/shopper_c.png" id="4_c"]
@@ -103,3 +104,6 @@ texture = ExtResource("25_fascia")
 
 [node name="Graff" type="Sprite3D" parent="PackedArt"]
 texture = ExtResource("26_graff")
+
+[node name="KitRefs" parent="." instance=ExtResource("kit_refs")]
+visible = false
