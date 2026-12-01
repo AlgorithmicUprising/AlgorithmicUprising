@@ -2,7 +2,7 @@ extends Node3D
 ## Stillwater Flats (Act I 1.2 Water Run and 1.3 Cool Roofs, Nov 20 2026). Its own pack (districts/stillwater_flats.pck),
 ## built in code from main-pack blocks so it stays tiny. World coordinates, off-map east (x 268 .. 352, z -92 .. -8),
 ## reached only by the story's fade. Ground y = 0; the north row of housing blocks has flat black tar roofs at y 6,
-## joined by plank bridges (1.3). PLACEHOLDER blockout: block people, box buildings, label signs.
+## joined by plank bridges (1.3). The named residents are the approved cutouts. Buildings and signs stay blockout.
 ##
 ## Street (1.2): the community center (south-west), the QuickDrop ice locker (east, the Glass Row side), and the
 ## residents: Mr. Delacroix and Biscuit on a bench, Mrs. Okonkwo in a doorway, the kid on the stairs, the rooftop
@@ -66,14 +66,21 @@ func _locker() -> void:
 	Kit.lamp(self, "LockerGlow", Vector3(343.5, 2.0, -46.0), Color("9fd8ff"), 1.0, 7.0)
 
 func _residents() -> void:
-	Blocks.solid(self, "Bench", Vector3(280.0, 0.25, -44.0), Vector3(2.4, 0.5, 0.8), Color("6b4c34"))
-	Kit.person(self, "MrDelacroix", "MR. DELACROIX", Vector3(280.0, 0.0, -43.2), Color("c9c2b4"), 1.7, PI)
-	Blocks.visual(self, "Biscuit", Vector3(281.6, 0.22, -43.2), Vector3(0.6, 0.4, 0.3), Color("b07a3a"))
-	Kit.person(self, "MrsOkonkwo", "MRS. OKONKWO", Vector3(306.0, 0.0, -63.0), Color("2f8f6f"), 1.68)
-	Kit.person(self, "KidOnStairs", "KID ON THE STAIRS", Vector3(322.0, 0.8, -61.5), Color("e0b03a"), 1.15)
-	Blocks.solid(self, "GardenPlot", Vector3(300.0, 0.2, -14.0), Vector3(5.0, 0.4, 2.5), Color("4d6b2f"))
-	Kit.person(self, "RooftopGardener", "ROOFTOP GARDENER", Vector3(303.5, 0.0, -14.0), Color("b04a6a"), 1.72, -PI * 0.5)
-	Kit.nana(self, "NanaInes", Vector3(292.5, 0.0, -17.8))
+	# The bench, stoop and plot stay as collision. Their meshes hide: those props are painted into the poses.
+	_hide_mesh(Blocks.solid(self, "Bench", Vector3(280.0, 0.25, -44.0), Vector3(2.4, 0.5, 0.8), Color("6b4c34")))
+	Kit.approved(self, "MrDelacroix", "mr_delacroix_pose_bench_towel.png", 1.094, Vector3(280.0, 0.0, -43.2), PI, "MR. DELACROIX")
+	Kit.approved(self, "Biscuit", "biscuit_pose_panting.png", 0.299, Vector3(281.7, 0.0, -43.3), PI, "")
+	Kit.approved(self, "MrsOkonkwo", "mrs_okonkwo_pose_doorway_baby.png", 1.732, Vector3(306.0, 0.0, -63.0), 0.0, "MRS. OKONKWO")
+	_hide_mesh(self.get_node("Stoop"))
+	Kit.approved(self, "KidOnStairs", "kid_on_the_stairs_pose_stairs_pointing.png", 1.049, Vector3(322.0, 0.0, -60.7), 0.0, "KID ON STAIRS")
+	_hide_mesh(Blocks.solid(self, "GardenPlot", Vector3(300.0, 0.2, -14.0), Vector3(5.0, 0.4, 2.5), Color("4d6b2f")))
+	Kit.approved(self, "RooftopGardener", "rooftop_gardener_pose_ice_by_tomatoes.png", 1.331, Vector3(303.5, 0.0, -14.0), -PI * 0.5, "ROOFTOP GARDENER")
+	Kit.nana_wiring(self, "NanaInes", Vector3(292.5, 0.0, -17.8))
+
+func _hide_mesh(n: Node) -> void:
+	for ch in n.get_children():
+		if ch is MeshInstance3D:
+			(ch as MeshInstance3D).visible = false
 
 func _billboard() -> void:
 	var x: float = ROOFS[3]

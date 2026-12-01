@@ -11,6 +11,7 @@ extends Node3D
 ## p3_power_on.gd lights it up when the breaker is thrown.
 
 const Blocks = preload("res://scripts/world_blocks.gd")
+const Kit = preload("res://scripts/story/act1_kit.gd")
 const Palette = preload("res://scripts/palette.gd")
 
 const DUST := Color("4a3f3a")
@@ -169,25 +170,43 @@ static func _haze(c: Color) -> StandardMaterial3D:
 ## Act I (1.1 / 1.1B / 1.3B, Nov 20 2026): the biggest cabinet under a dust sheet by the south wall (GRIND THE TERMS,
 ## Bailey lives in it; 1.1B pulls the sheet), and four ceiling fans (still until the power is on; act1.gd turns them).
 func _act1() -> void:
-	Blocks.solid(self, "BaileyCabinet", Vector3(226.5, 1.25, -12.2), Vector3(1.8, 2.5, 1.4), Color("2a2f5a"))
+	var cab := Blocks.solid(self, "BaileyCabinet", Vector3(226.5, 0.95, -12.2), Vector3(1.8, 1.9, 1.4), Color("2a2f5a"))
+	for ch in cab.get_children():
+		if ch is MeshInstance3D:
+			(ch as MeshInstance3D).visible = false
+	Kit.approved(self, "Bailey", "bailey_front.png", 1.9, Vector3(226.5, 0.0, -12.9), PI, "")
+	var face := Sprite3D.new()
+	face.name = "BaileyFace"
+	face.texture = Kit.resident_tex("bailey_screen_face_apologetic.png")
+	# Bezel close-up, centered on the CRT (0.45 m above the card's middle) and just in front of the cabinet.
+	face.pixel_size = 0.44 / 368.0
+	face.position = Vector3(226.5, 1.30, -12.94)
+	face.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	face.shaded = false
+	face.double_sided = true
+	face.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	face.alpha_scissor_threshold = 0.4
+	face.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	add_child(face)
 	var play := Node3D.new()
 	play.name = "BaileyPlay"
 	play.set_script(preload("res://scripts/story/bailey_cabinet.gd"))
 	play.position = Vector3(226.5, 1.25, -12.2)
 	add_child(play)
 	var scr := Blocks.visual(self, "BaileyScreen", Vector3(226.5, 1.7, -12.93), Vector3(1.3, 0.9, 0.03), Color("0d1020"))
+	scr.visible = false
 	scr.set_meta("bailey", true)
 	var side := Label3D.new()
 	side.name = "BaileySign"
 	side.text = "GRIND THE TERMS"
-	side.position = Vector3(226.5, 2.3, -12.94)
+	side.position = Vector3(226.5, 2.25, -13.05)
 	side.rotation.y = PI
 	side.modulate = Color("ffd24a")
 	side.font_size = 40
 	side.pixel_size = 0.008
 	side.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	add_child(side)
-	var sheet := Blocks.visual(self, "BaileySheet", Vector3(226.5, 1.3, -12.2), Vector3(2.0, 2.7, 1.6), SHEET)
+	var sheet := Blocks.visual(self, "BaileySheet", Vector3(226.5, 1.05, -12.2), Vector3(2.0, 2.2, 1.6), SHEET)
 	sheet.set_meta("sheet", true)
 	_cloth_fold(sheet)
 	for i in 4:
