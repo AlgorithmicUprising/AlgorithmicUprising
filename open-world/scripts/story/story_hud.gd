@@ -304,9 +304,11 @@ func say(speaker: String, text: String) -> void:
 		talk_portrait.visible = pic != null
 		if pic != null:
 			talk_portrait.texture = pic
+	_apply_prompt()
 
 func hush() -> void:
 	talk_panel.visible = false
+	_apply_prompt()
 
 func prompt(text: String) -> void:
 	prompt_held = text
@@ -318,10 +320,14 @@ func set_prompts_hidden(hidden: bool) -> void:
 	prompts_hidden = hidden
 	_apply_prompt()
 
+## True while a spoken line is on screen. Interaction prompts stay hidden so they cannot cover the box.
+func dialogue_open() -> bool:
+	return talk_panel != null and talk_panel.visible
+
 func _apply_prompt() -> void:
 	if prompt_panel == null:
 		return
-	prompt_panel.visible = prompt_held != "" and not prompts_hidden
+	prompt_panel.visible = prompt_held != "" and not prompts_hidden and not dialogue_open()
 
 func set_signal(n: int) -> void:
 	if signal_row == null:
