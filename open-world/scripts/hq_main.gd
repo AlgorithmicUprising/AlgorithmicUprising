@@ -107,7 +107,7 @@ func _process(_delta: float) -> void:
 	var target = null
 	if player.input_enabled and flow.boundary.phase == "world" and not flow.dialogue_open and not flow.paused:
 		target = _nearest(2.5)
-	var raw: String = target.prompt() if target != null and target.has_method("prompt") and not story_hides_prompts() else ""
+	var raw: String = target.prompt() if target != null and target.has_method("prompt") and not story_hides_prompts() and not story_dialogue_open() else ""
 	prompt_label.text = InputBindings.prompt_text(raw)
 	if story != null and story.hud != null and story.hud.has_method("set_prompts_hidden"):
 		story.hud.set_prompts_hidden(flow.paused)
@@ -560,6 +560,9 @@ func _sync_look_catch() -> void:
 	elif story_hides_prompts() and not flow.paused:
 		# Act I: no "Click to look" (or any input prompt) over a cutscene or a fade
 		show = false
+	elif story_dialogue_open() and not flow.paused:
+		# A spoken line covers the middle of the frame. The look prompt waits until it ends.
+		show = false
 	elif flow.paused:
 		show = true
 		look_label.text = "Paused\nClick to resume and look"
@@ -574,6 +577,10 @@ func _sync_look_catch() -> void:
 ## True while the story plays a cutscene (or a chase fade): HUD input prompts stay hidden.
 func story_hides_prompts() -> bool:
 	return story != null and story.has_method("hides_prompts") and story.hides_prompts()
+
+## True while a dialogue box is on screen.
+func story_dialogue_open() -> bool:
+	return story != null and story.hud != null and story.hud.has_method("dialogue_open") and story.hud.dialogue_open()
 
 func _on_look_catch(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton) or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:

@@ -18,6 +18,7 @@ func _ready() -> void:
 	add_child(shape_node)
 	rig = load("res://scripts/zero_rig.gd").new()
 	add_child(rig)
+	wear_patch(false)
 	var label := Label3D.new()
 	label.name = "NameLabel"
 	label.text = "ZERO"
@@ -37,6 +38,10 @@ func _process(delta: float) -> void:
 	if flow != null and flow.dialogue_open and str(flow.speaker_id) == npc_id:
 		talking = true
 	rig.drive(delta, talking)
+
+func wear_patch(on: bool) -> void:
+	if rig != null and rig.has_method("wear_patch"):
+		rig.wear_patch(on)
 
 func prompt() -> String:
 	return "Talk to " + display_name

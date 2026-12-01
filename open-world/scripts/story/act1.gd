@@ -185,6 +185,8 @@ func start(id: String) -> void:
 	state_left = 0.6
 	_hud()
 	log.append("scene:" + id)
+	if id == "1.1":
+		_loose_patch()
 
 func teardown_props() -> void:
 	if root != null and is_instance_valid(root):
@@ -944,12 +946,45 @@ func _apply_grip() -> void:
 	if host != null and host.player != null:
 		host.player.grip_tape = host.flow.save.flag("upgrade_grip_tape")
 
+## The ? patch lying in the junk under the bench. Same crate the 1.1 narration already opens.
+func _loose_patch() -> void:
+	if root == null or host.flow.save.flag("zero_chest_patch") or root.get_node_or_null("LoosePatch") != null:
+		return
+	var s := Sprite3D.new()
+	s.name = "LoosePatch"
+	s.texture = load("res://assets/zero_puppet/zero_patch_item.png")
+	s.pixel_size = 0.004
+	s.position = Vector3(243.4, 0.92, -25.6)
+	s.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	s.shaded = false
+	s.double_sided = true
+	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	root.add_child(s)
+
+func _wear_patch(on: bool) -> void:
+	if host.power != null and host.power.get("zero") != null and is_instance_valid(host.power.zero) and host.power.zero.has_method("set_patch"):
+		host.power.zero.set_patch(on)
+	if root != null:
+		var door := root.get_node_or_null("ZeroAtDoor")
+		if door != null and door.has_method("set_patch"):
+			door.set_patch(on)
+		var loose := root.get_node_or_null("LoosePatch") as Node3D
+		if loose != null:
+			loose.visible = not on
+	var npc: Node = host.main.find_child("NPCZero", true, false)
+	if npc != null and npc.has_method("wear_patch"):
+		npc.wear_patch(on)
+
 func hook(name: String) -> void:
 	log.append("hook:" + name)
 	match name:
 		"board_back":
 			host.flow.save.set_flag("upgrade_grip_tape")
 			_apply_grip()
+		"gift_patch":
+			host.flow.save.set_flag("zero_chest_patch")
+			_wear_patch(true)
 		"workshop":
 			host.flow.save.set_flag("workshop_unlocked")
 		"bailey":
@@ -1120,7 +1155,8 @@ func _yard() -> void:
 	_zero_door()
 	host.flow.save.set_flag("a1_yard_grown")
 
-## The P.4 cutout, awake in the doorway. The chest mark and the ZR-0 back plate stay as they already are.
+## The P.4 cutout, awake in the doorway. The ZR-0 plate is on his back from the start.
+## The red ? shows only after Fony gives it to him.
 func _zero_door() -> void:
 	if root == null or root.get_node_or_null("ZeroAtDoor") != null:
 		return
@@ -1129,6 +1165,7 @@ func _zero_door() -> void:
 	root.add_child(z)
 	z.name = "ZeroAtDoor"
 	z.stage("awake")
+	z.set_patch(host.flow.save.flag("zero_chest_patch"))
 
 ## PLACEHOLDER blockout. Nana paints the word on the arcade wall beside the bay door
 ## (the script line). Yard lime is the spray color already in the game. Not a finished mural.

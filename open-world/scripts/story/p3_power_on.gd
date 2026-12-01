@@ -476,6 +476,7 @@ func zero_stage(s: String) -> void:
 		zero.global_position = ZERO_AT
 		zero.rotation.y = -PI * 0.5
 	zero.stage(s)
+	zero.set_patch(host.flow.save.flag("zero_chest_patch"))
 	_placeholders(s == "off")
 	log.append("zero:" + s)
 
