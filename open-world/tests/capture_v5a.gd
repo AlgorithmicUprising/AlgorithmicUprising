@@ -24,12 +24,15 @@ func _ready() -> void:
 	add_child(row)
 	# Pulled back so the skyline above the shop is in frame, same angle for before and after.
 	# Eye height, so a 2.1 m door and a 1.76 m shopper share the frame with the street.
-	await _shot(cam, Vector3(146.0, 4.2, 1.5), Vector3(150.0, 2.3, 24.0), prefix + "-p2-plaza.png")
+	# On the street, north of the south row, so that row does not hide the shop.
+	await _shot(cam, Vector3(144.0, 3.2, 2.4), Vector3(148.0, 1.7, 10.6), prefix + "-p2-plaza.png")
 	await _shot(cam, Vector3(137.2, 1.35, 2.3), Vector3(139.8, 1.45, 6.6), prefix + "-p2-door.png")
 	# Street level, looking east down the block so the facades recede.
-	await _shot(cam, Vector3(162.0, 2.0, 8.2), Vector3(133.0, 1.6, 9.6), prefix + "-p2-block.png")
+	await _shot(cam, Vector3(172.0, 3.6, 12.5), Vector3(128.0, 1.65, 10.4), prefix + "-p2-block.png")
 	# East of the van, in the lane, so the rear, the pipes and the sky are all in frame.
 	await _shot(cam, Vector3(106.0, 1.7, 28.2), Vector3(120.5, 1.85, 30.2), prefix + "-p2-alley.png")
+	# In the lane, east of the truck, low enough to miss the garage roof.
+	await _shot(cam, Vector3(98.0, 2.6, 28.6), Vector3(123.0, 1.65, 30.0), prefix + "-p2-alley-wide.png")
 	row.queue_free()
 	light.light_energy = 0.12
 	env.environment = _night()
