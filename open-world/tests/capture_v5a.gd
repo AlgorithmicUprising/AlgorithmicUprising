@@ -22,15 +22,22 @@ func _ready() -> void:
 	cam.current = true
 	var row: Node3D = load("res://districts/glass_row_edge/glass_row_edge.tscn").instantiate()
 	add_child(row)
+	var train := row.get_node_or_null("MonoTrain") as Node3D
+	if train != null:
+		train.set_meta("hold_u", 0.48)
 	# Pulled back so the skyline above the shop is in frame, same angle for before and after.
 	# Eye height, so a 2.1 m door and a 1.76 m shopper share the frame with the street.
 	# On the street, north of the south row, so that row does not hide the shop.
 	await _shot(cam, Vector3(144.0, 3.2, 2.4), Vector3(148.0, 1.7, 10.6), prefix + "-p2-plaza.png")
 	await _shot(cam, Vector3(137.2, 1.35, 2.3), Vector3(139.8, 1.45, 6.6), prefix + "-p2-door.png")
-	# Three-quarter view of the parked sedan, from the sidewalk so the body is not the camera.
-	await _shot(cam, Vector3(133.2, 0.7, 8.55), Vector3(129.8, 1.35, 5.4), prefix + "-p2-car.png")
-	# Street level, looking east down the block so the facades recede.
-	await _shot(cam, Vector3(172.0, 3.6, 12.5), Vector3(128.0, 1.65, 10.4), prefix + "-p2-block.png")
+	# Three-quarter view of the teal sedan, west of the lamp so the pole stays out of the lens.
+	await _shot(cam, Vector3(133.2, 1.15, 8.5), Vector3(126.4, 2.05, 13.2), prefix + "-p2-car.png")
+	# Pulled back so the canyon, the rail and the craft share the frame.
+	await _shot(cam, Vector3(168.0, 5.4, 9.0), Vector3(116.5, 2.7, 12.6), prefix + "-p2-block.png")
+	# Side view of the train sitting on the beam.
+	await _shot(cam, Vector3(151.2, 9.15, 7.4), Vector3(143.5, 6.4, 14.2), prefix + "-p2-monorail.png")
+	# North-row brise-soleil, clear of the street lamp.
+	await _shot(cam, Vector3(130.8, 4.5, 3.5), Vector3(140.8, 2.35, 11.6), prefix + "-p2-shades.png")
 	# East of the van, in the lane, so the rear, the pipes and the sky are all in frame.
 	await _shot(cam, Vector3(106.0, 1.7, 28.2), Vector3(120.5, 1.85, 30.2), prefix + "-p2-alley.png")
 	# North of the garage ramp, so the ramp roof stays out of the left of the frame.

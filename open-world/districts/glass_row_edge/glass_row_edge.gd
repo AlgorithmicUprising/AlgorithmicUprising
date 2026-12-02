@@ -97,8 +97,13 @@ func _process(_delta: float) -> void:
 		if hull == null:
 			continue
 		var phase := float(craft.get_meta("bob_phase", 0.0))
-		var base := float(craft.get_meta("hover_base", 0.72))
+		var base := float(craft.get_meta("hover_base", 0.86))
 		hull.position.y = base + sin(t * 1.55 + phase) * 0.045
+	var train := get_node_or_null("MonoTrain") as Node3D
+	if train != null:
+		var held := float(train.get_meta("hold_u", -1.0))
+		var u := held if held >= 0.0 else fposmod(t * 0.028, 1.0)
+		_place_train(train, u)
 
 func _tomorrow() -> void:
 	# Fins, shades, dishes and glowing strips on the kit roofs. World space, so they are not scaled with a building.
@@ -112,6 +117,8 @@ func _tomorrow() -> void:
 	_rig(160.8, 16.4, 16.4, -1.0, Color("e10600"))
 	_rig(96.0, 9.2, 22.55, 1.0, Color("e2ff3d"))
 	_rig(112.0, 10.2, 35.6, -1.0, Color("e10600"))
+	_boutique_shades()
+	_monorail()
 
 func _roof_kit(x: float, roof_y: float, z: float, accent: Color) -> void:
 	_box(self, "Pod", Vector3(x, roof_y + 0.4, z), Vector3(1.4, 0.75, 1.15), _flat(Color("e8e6e2"), 0.25))
@@ -129,15 +136,85 @@ func _roof_kit(x: float, roof_y: float, z: float, accent: Color) -> void:
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ring)
 
+func _boutique_shades() -> void:
+	var ink := _flat(Color("121214"), 0.0)
+	for i in 4:
+		var slat := _box(self, "LumenShade", Vector3(143.4, 5.05 + float(i) * 0.52, 3.7), Vector3(8.4, 0.1, 1.45), ink)
+		slat.rotation.x = 0.14
+	_box(self, "LumenCheekL", Vector3(139.15, 5.85, 3.45), Vector3(0.1, 2.3, 1.15), ink)
+	_box(self, "LumenCheekR", Vector3(147.65, 5.85, 3.45), Vector3(0.1, 2.3, 1.15), ink)
+
+## A shallow curve along the north sidewalk, high enough to clear the shades.
+func _rail_at(u: float) -> Vector3:
+	var x := 128.0 + u * 48.0
+	var z := 6.0 + sin(u * PI) * 2.4
+	var y := 7.5 + sin(u * PI) * 1.35
+	return Vector3(x, y, z)
+
+func _monorail() -> void:
+	var steps := 16
+	var chrome := _flat(Color("e8e6e2"), 0.28)
+	var stripe := _flat(Color("e2ff3d"), 0.45)
+	var ink := _flat(Color("121214"), 0.05)
+	for i in steps:
+		var u0 := float(i) / float(steps)
+		var u1 := float(i + 1) / float(steps)
+		var a := _rail_at(u0)
+		var b := _rail_at(u1)
+		var mid := (a + b) * 0.5
+		var delta := b - a
+		var span := delta.length()
+		var beam := _box(self, "Rail", mid, Vector3(span, 0.32, 0.86), chrome)
+		_aim_x(beam, delta)
+		var band := _box(self, "RailBand", mid + Vector3(0.0, 0.18, 0.0), Vector3(span * 0.94, 0.05, 0.16), stripe)
+		_aim_x(band, delta)
+		if i % 4 == 0:
+			var pylon := _cyl("Pylon%d" % i, Vector3(mid.x, mid.y * 0.5, mid.z), 0.18, mid.y, Vector3.ZERO, Color("e8e6e2"))
+			pylon.material_override = chrome
+			_box(self, "PylonCap", Vector3(mid.x, mid.y - 0.22, mid.z), Vector3(1.15, 0.12, 1.35), ink)
+	var train := Node3D.new()
+	train.name = "MonoTrain"
+	add_child(train)
+	var shell := _paint_metal(Color("e07a62"))
+	_box(train, "Nose", Vector3(1.85, 0.38, 0.0), Vector3(1.5, 0.62, 1.05), _paint_metal(Color("f4efe4")))
+	_box(train, "Cabin", Vector3(0.1, 0.55, 0.0), Vector3(2.5, 1.05, 1.28), shell)
+	_box(train, "Tail", Vector3(-1.55, 0.42, 0.0), Vector3(1.2, 0.72, 1.12), shell)
+	_box(train, "Window", Vector3(0.25, 0.82, 0.0), Vector3(1.55, 0.24, 1.36), _flat(Color("143038"), 0.25))
+	_box(train, "Stripe", Vector3(0.05, 0.18, 0.0), Vector3(4.9, 0.08, 1.38), _flat(Color("e2ff3d"), 0.55))
+	_box(train, "Fin", Vector3(-2.05, 1.05, 0.0), Vector3(0.08, 0.62, 0.55), _flat(Color("e10600"), 0.5))
+	_place_train(train, 0.42)
+
+func _place_train(train: Node3D, u: float) -> void:
+	var pos := _rail_at(u)
+	var ahead := _rail_at(fposmod(u + 0.03, 1.0))
+	train.position = pos + Vector3(0.0, 0.22, 0.0)
+	var dir := ahead - pos
+	dir.y = 0.0
+	_aim_x(train, dir)
+
+func _aim_x(node: Node3D, dir: Vector3) -> void:
+	if dir.length() < 0.001:
+		return
+	var d := dir.normalized()
+	var side := Vector3.UP.cross(d)
+	if side.length() < 0.001:
+		side = Vector3.RIGHT
+	side = side.normalized()
+	var up := d.cross(side).normalized()
+	node.basis = Basis(d, up, side)
+
 func _rig(x: float, roof_y: float, face_z: float, face: float, accent: Color) -> void:
 	var ink := _flat(Color("121214"), 0.0)
 	var chrome := _flat(Color("e8e6e2"), 0.3)
 	var glow := _flat(accent, 1.1)
-	# Louvers just off the street face.
-	for i in 4:
-		var slat := _box(self, "Louver", Vector3(x - 1.2 + float(i) * 0.7, 4.2, face_z + face * 0.18), Vector3(0.55, 0.08, 0.55), ink)
-		slat.rotation.x = face * 0.6
-	_box(self, "GlowPanel", Vector3(x + 0.4, 3.1, face_z + face * 0.12), Vector3(0.9, 0.28, 0.04), glow)
+	# Deep brise-soleil on the street face. The fins project far enough to read from the sidewalk.
+	var shade_y := 2.85
+	for i in 5:
+		var slat := _box(self, "Louver", Vector3(x, shade_y + float(i) * 0.58, face_z + face * 0.72), Vector3(4.6, 0.11, 1.35), ink)
+		slat.rotation.x = face * 0.16
+	_box(self, "ShadeCheekL", Vector3(x - 2.25, shade_y + 1.15, face_z + face * 0.55), Vector3(0.1, 2.55, 1.05), ink)
+	_box(self, "ShadeCheekR", Vector3(x + 2.25, shade_y + 1.15, face_z + face * 0.55), Vector3(0.1, 2.55, 1.05), ink)
+	_box(self, "GlowPanel", Vector3(x + 0.4, 2.35, face_z + face * 0.16), Vector3(1.6, 0.36, 0.06), glow)
 	# Roof pod, dish, antenna, ring.
 	_box(self, "Pod", Vector3(x - 0.6, roof_y + 0.35, face_z - face * 1.4), Vector3(1.3, 0.7, 1.1), chrome)
 	var dish := _box(self, "Dish", Vector3(x + 1.1, roof_y + 0.55, face_z - face * 1.6), Vector3(1.1, 0.08, 1.1), ink)
@@ -486,6 +563,8 @@ func _street() -> void:
 	_car("ParkedA", Vector3(132.4, 0.0, 8.6), 0.12, Color("2a9d96"), "sedan")
 	_car("ParkedB", Vector3(158.5, 0.0, 8.8), -0.06, Color("f3efe4"), "hatch")
 	_car("ParkedD", Vector3(170.5, 0.0, 9.4), 0.04, Color("8fd4b0"), "van")
+	_car("ParkedE", Vector3(149.0, 0.0, 10.5), -0.1, Color("e2c56a"), "hatch")
+	_car("ParkedF", Vector3(164.6, 0.0, 11.15), 0.08, Color("c6b0d4"), "sedan")
 	_streetlight("LampA", Vector3(134.0, 0.0, 6.55))
 	_streetlight("LampB", Vector3(148.0, 0.0, 6.55))
 	_streetlight("LampC", Vector3(162.0, 0.0, 6.55))
@@ -873,54 +952,74 @@ func _kit_instances(node_name: String, scene: PackedScene, xforms: Array[Transfo
 	add_child(mmi)
 
 func _car(node_name: String, at: Vector3, yaw: float, color: Color, kind := "sedan") -> void:
-	var length := 4.15
-	var tall := 0.46
-	var cabin := 0.36
-	if kind == "hatch":
-		length = 3.55
-		tall = 0.5
-		cabin = 0.48
-	elif kind == "van":
-		length = 4.35
-		tall = 0.72
-		cabin = 0.55
+	var scene: PackedScene = CAR_SEDAN
+	var length := 4.2
 	var fin := Color("e2ff3d")
+	var hover := 0.86
 	if kind == "hatch":
+		scene = CAR_HATCH
+		length = 3.75
 		fin = Color("e10600")
 	elif kind == "van":
+		scene = CAR_VAN
+		length = 4.5
 		fin = Color("e8e6e2")
-	_hover_craft(node_name, at, yaw, color, fin, length, tall, cabin)
+	elif kind == "truck":
+		scene = CAR_TRUCK
+		length = 6.6
+		fin = Color("e10600")
+		hover = 1.05
+	_hover_model(node_name, scene, at, yaw, color, fin, length, hover)
 
-## Hover craft: a low hull, a canopy, a fin, and glowing pads. No wheels.
-func _hover_craft(node_name: String, at: Vector3, yaw: float, paint: Color, fin: Color, length: float, tall: float, cabin: float) -> void:
+## Kenney car body, wheels hidden, floating on glowing pads. Length of the model is local Z; yaw + 90° lays it along the street.
+func _hover_model(node_name: String, scene: PackedScene, at: Vector3, yaw: float, paint: Color, fin: Color, length: float, hover: float) -> void:
 	var n := Node3D.new()
 	n.name = node_name
 	n.position = at
-	n.rotation.y = yaw
+	n.rotation.y = yaw + PI * 0.5
 	n.add_to_group("hover_bob")
 	n.set_meta("bob_phase", at.x * 0.37)
-	n.set_meta("hover_base", 0.72)
+	n.set_meta("hover_base", hover)
 	add_child(n)
-	var body := Node3D.new()
-	body.name = "Body"
-	body.position.y = 0.72
-	n.add_child(body)
-	var shell := _paint_metal(paint)
-	_box(body, "Hull", Vector3(0.0, 0.22, 0.0), Vector3(length, tall + 0.18, 1.62), shell)
-	_box(body, "Nose", Vector3(length * 0.4, 0.08, 0.0), Vector3(length * 0.32, tall * 0.7, 1.2), shell)
-	_box(body, "Canopy", Vector3(-length * 0.02, tall * 0.95, 0.0), Vector3(length * 0.4, cabin + 0.12, 1.2), _flat(Color("143038"), 0.2))
-	_box(body, "Chrome", Vector3(0.0, 0.02, 0.0), Vector3(length * 0.9, 0.06, 1.72), _flat(Color("e8e6e2"), 0.45))
-	_box(body, "Fin", Vector3(-length * 0.44, tall + 0.55, 0.0), Vector3(0.07, 1.15, 0.42), _flat(fin, 0.55))
-	_box(body, "WingL", Vector3(0.2, 0.02, 0.98), Vector3(1.25, 0.06, 0.38), shell)
-	_box(body, "WingR", Vector3(0.2, 0.02, -0.98), Vector3(1.25, 0.06, 0.38), shell)
-	var pad := _flat(Color("e8ff9a"), 1.6)
-	for side in [-1.0, 1.0]:
-		for along in [-1.0, 1.0]:
-			_box(body, "Pad", Vector3(along * length * 0.28, -0.28, side * 0.5), Vector3(0.62, 0.06, 0.32), pad)
+	var model := scene.instantiate() as Node3D
+	model.name = "Body"
+	model.position.y = hover
+	n.add_child(model)
+	var shell := _kit_mat(CAR_TEX, paint.darkened(0.55), paint, 0.04, 0.0, 1.0, 0.07)
+	_hide_wheels(model, shell)
+	var bb := _mesh_aabb(model)
+	var longest := maxf(bb.size.x, bb.size.z)
+	if longest < 0.05:
+		longest = 2.5
+	var s := length / longest
+	model.scale = Vector3.ONE * s
+	var rear_z := bb.position.z - bb.size.z * 0.46
+	_box(model, "Fin", Vector3(0.0, bb.size.y * 0.95, rear_z), Vector3(0.04, bb.size.y * 0.55, 0.1), _flat(fin, 0.45))
+	var pad := _flat(Color("e8ff9a"), 1.7)
+	for along in [-1.0, 1.0]:
+		_box(model, "Pad", Vector3(0.0, 0.12, bb.position.z + along * bb.size.z * 0.08), Vector3(bb.size.x * 0.22, 0.025, bb.size.z * 0.08), pad)
+	var glow := MeshInstance3D.new()
+	glow.name = "HoverGlow"
+	var gq := QuadMesh.new()
+	gq.size = Vector2(bb.size.x * 0.7, bb.size.z * 0.55)
+	glow.mesh = gq
+	glow.rotation.x = -PI * 0.5
+	glow.position = Vector3(bb.position.x, 0.0, bb.position.z)
+	var gm := StandardMaterial3D.new()
+	gm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	gm.albedo_color = Color(0.91, 1.0, 0.62, 0.42)
+	gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	gm.emission_enabled = true
+	gm.emission = Color("e8ff9a")
+	gm.emission_energy_multiplier = 0.8
+	gm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	glow.material_override = gm
+	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	model.add_child(glow)
 	var shadow := MeshInstance3D.new()
 	shadow.name = "HoverShadow"
 	var q := QuadMesh.new()
-	q.size = Vector2(length * 0.92, 1.7)
+	q.size = Vector2(bb.size.x * s * 1.05, length * 0.88)
 	shadow.mesh = q
 	shadow.rotation.x = -PI * 0.5
 	shadow.position = Vector3(0.0, 0.03, 0.0)
@@ -933,45 +1032,38 @@ func _hover_craft(node_name: String, at: Vector3, yaw: float, paint: Color, fin:
 	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.add_child(shadow)
 
-func _hover_hauler(node_name: String, at: Vector3) -> void:
-	var n := Node3D.new()
-	n.name = node_name
-	n.position = at
-	n.add_to_group("hover_bob")
-	n.set_meta("bob_phase", 1.4)
-	n.set_meta("hover_base", 0.85)
-	add_child(n)
-	var body := Node3D.new()
-	body.name = "Body"
-	body.position.y = 0.85
-	n.add_child(body)
-	var shell := _paint_metal(Color("f3efe4"))
-	# Length runs on X. The east end is the rear the alley camera looks at.
-	_box(body, "Cargo", Vector3(0.7, 0.85, 0.0), Vector3(4.6, 2.15, 2.25), shell)
-	_box(body, "Cab", Vector3(-2.15, 0.55, 0.0), Vector3(1.7, 1.35, 2.0), _paint_metal(Color("d8d6d0")))
-	_box(body, "Band", Vector3(0.7, 0.15, 0.0), Vector3(4.4, 0.06, 2.32), _flat(Color("e8e6e2"), 0.4))
-	_box(body, "RearStripe", Vector3(3.02, 0.9, 0.0), Vector3(0.06, 0.16, 1.8), _flat(Color("e2ff3d"), 0.6))
-	_box(body, "RearLamp", Vector3(3.04, 0.45, 0.7), Vector3(0.06, 0.16, 0.28), _flat(Color("e10600"), 0.9))
-	_box(body, "Fin", Vector3(2.4, 2.05, 0.0), Vector3(0.08, 0.55, 1.1), _flat(Color("e10600"), 0.35))
-	var pad := _flat(Color("e8ff9a"), 1.2)
-	for side in [-1.0, 1.0]:
-		for along in [-1.6, 2.2]:
-			_box(body, "Pad", Vector3(along, -0.15, side * 0.7), Vector3(0.7, 0.06, 0.34), pad)
-	var shadow := MeshInstance3D.new()
-	shadow.name = "HoverShadow"
-	var q := QuadMesh.new()
-	q.size = Vector2(6.2, 2.4)
-	shadow.mesh = q
-	shadow.rotation.x = -PI * 0.5
-	shadow.position = Vector3(0.4, 0.03, 0.0)
-	var sm := StandardMaterial3D.new()
-	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	sm.albedo_color = Color(0.0, 0.0, 0.0, 0.4)
-	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	sm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	shadow.material_override = sm
-	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	n.add_child(shadow)
+func _hide_wheels(n: Node, mat: Material) -> void:
+	if n is MeshInstance3D:
+		var mi := n as MeshInstance3D
+		if "wheel" in mi.name.to_lower():
+			mi.visible = false
+		else:
+			mi.material_override = mat
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for c in n.get_children():
+		_hide_wheels(c, mat)
+
+func _mesh_aabb(root: Node3D) -> AABB:
+	var box := AABB()
+	var has := false
+	var stack: Array[Node] = [root]
+	while stack.size() > 0:
+		var n: Node = stack.pop_back()
+		for c in n.get_children():
+			stack.append(c)
+		if not (n is MeshInstance3D):
+			continue
+		var mi := n as MeshInstance3D
+		if not mi.visible or mi.mesh == null:
+			continue
+		var local := root.global_transform.affine_inverse() * mi.global_transform
+		var piece := local * mi.mesh.get_aabb()
+		if not has:
+			box = piece
+			has = true
+		else:
+			box = box.merge(piece)
+	return box
 
 func _paint_metal(paint: Color) -> ShaderMaterial:
 	return _kit_mat(COMM_TEX, paint.darkened(0.18), paint, 0.02, 0.0, 0.0, 0.05)
@@ -1164,7 +1256,7 @@ func _van_shape(body: Node3D) -> void:
 	var cab := Node3D.new()
 	cab.name = "Cab"
 	body.add_child(cab)
-	_hover_hauler("BoxTruck", Vector3(112.0, 0.0, 29.0))
+	_car("BoxTruck", Vector3(112.0, 0.0, 29.0), 0.0, Color("f3efe4"), "truck")
 
 func _furniture() -> void:
 	# CC0 street props along the curb. Cones share one mesh.
