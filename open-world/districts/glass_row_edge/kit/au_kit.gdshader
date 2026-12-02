@@ -10,7 +10,7 @@ uniform sampler2D kit_tex : source_color, hint_default_white, filter_linear_mipm
 uniform float use_tex : hint_range(0.0, 1.0) = 1.0;
 uniform float grime : hint_range(0.0, 1.0) = 0.65;
 uniform float bands : hint_range(2.0, 4.0) = 3.0;
-uniform float halftone : hint_range(0.0, 1.0) = 0.62;
+uniform float halftone : hint_range(0.0, 1.0) = 0.28;
 uniform vec4 emission_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float emission_energy = 0.0;
 
@@ -43,25 +43,23 @@ void fragment() {
 	} else if (an.z > an.y) {
 		huv = wpos.xy;
 	}
-	// Dirt at the base, soot toward the parapet, streaks under the sills.
-	float ground = smoothstep(2.4, 0.0, wpos.y);
-	base *= 1.0 - ground * grime * 0.72;
-	float soot = smoothstep(5.5, 16.0, wpos.y) * (1.0 - an.y);
-	base *= 1.0 - soot * 0.4;
-	if (an.y < 0.55) {
-		float column = xerox_hash(vec2(floor(huv.x * 5.0), 0.0));
-		float run = smoothstep(0.78, 0.96, column) * smoothstep(4.2, 0.15, wpos.y);
-		base *= 1.0 - run * 0.55;
+	// A light dirt ramp. The heavy stains stay on the ground as decals.
+	float ground = smoothstep(1.6, 0.0, wpos.y);
+	base *= 1.0 - ground * grime * 0.45;
+	float soot = smoothstep(7.0, 18.0, wpos.y) * (1.0 - an.y);
+	base *= 1.0 - soot * 0.22;
+	if (an.y < 0.5) {
+		float column = xerox_hash(vec2(floor(huv.x * 18.0), 0.0));
+		float run = smoothstep(0.9, 0.98, column) * smoothstep(3.2, 0.2, wpos.y);
+		base *= 1.0 - run * 0.28;
 	}
-	// Toner speckle, stable in world space.
-	float toner = xerox_hash(floor(huv * 16.0));
-	base *= mix(0.62, 1.0, toner);
-	// Coarse photocopy dots. World locked, so the camera does not crawl them.
-	vec2 cell = fract(huv * 2.6);
+	// Fine toner. Small dots and a light speckle, locked to the world.
+	float toner = xerox_hash(floor(huv * 56.0));
+	base *= mix(0.93, 1.0, toner);
+	vec2 cell = fract(huv * 22.0);
 	float disk = length(cell - vec2(0.5));
-	// Dark toner dots on the paper, not bright holes.
-	float ink = smoothstep(0.4, 0.08, disk);
-	base *= mix(1.0, 0.4, ink * halftone);
+	float ink = smoothstep(0.16, 0.02, disk);
+	base *= mix(1.0, 0.84, ink * halftone);
 	float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	base *= mix(0.62, 1.0, smoothstep(0.0, 0.45, facing));
 	ALBEDO = base;
