@@ -1,6 +1,33 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://districts/solar_arcade_dark/solar_arcade_dark.gd" id="1_sad"]
+[ext_resource type="Texture2D" path="res://districts/solar_arcade_dark/art/sheet_cabinet.png" id="2_sheet"]
+[ext_resource type="Texture2D" path="res://districts/solar_arcade_dark/art/fuse.png" id="3_fuse"]
+[ext_resource type="Texture2D" path="res://districts/solar_arcade_dark/art/mote.png" id="4_mote"]
+[ext_resource type="Texture2D" path="res://districts/solar_arcade_dark/art/arcade_wall.png" id="5_wall"]
+[ext_resource type="Texture2D" path="res://districts/solar_arcade_dark/art/arcade_poster.png" id="6_poster"]
+[ext_resource type="Texture2D" path="res://districts/solar_arcade_dark/art/crate_face.png" id="7_crate"]
 
 [node name="SolarArcadeDark" type="Node3D"]
 script = ExtResource("1_sad")
+
+[node name="PackedArt" type="Node3D" parent="."]
+visible = false
+
+[node name="Sheet" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("2_sheet")
+
+[node name="Fuse" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("3_fuse")
+
+[node name="Mote" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("4_mote")
+
+[node name="Wall" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("5_wall")
+
+[node name="Poster" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("6_poster")
+
+[node name="Crate" type="Sprite3D" parent="PackedArt"]
+texture = ExtResource("7_crate")

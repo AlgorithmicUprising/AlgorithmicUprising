@@ -150,6 +150,7 @@ func tick(delta: float) -> void:
 			elif state_left <= 0.0 and host.hud.fade_alpha() > 0.99:
 				host.hud.fade_to(0.0, float(def.get("fade_s", 0.6)))
 		"play":
+			_ensure_phone()
 			sweep += delta / maxf(1.0, float(def.get("sweep_s", P3_SWEEP_S)))
 			if sweep >= 0.8 and not fired.has("sweep_close"):
 				fired["sweep_close"] = true
@@ -174,6 +175,7 @@ func tick(delta: float) -> void:
 			if state_left <= 0.0 and host.talking == "" and host.queue.is_empty():
 				_finish()
 	_sweep_tick()
+	_phone_tick()
 	_hud()
 
 ## The score box shows P.3's own state (no ZERO TIME in here): the fuse count and the sweep.
@@ -330,16 +332,7 @@ func _sweep_light() -> void:
 	sweep_light = Node3D.new()
 	sweep_light.name = "P3SweepLight"
 	host.main.world_sim.add_child(sweep_light)
-	var beam := MeshInstance3D.new()
-	beam.name = "Beam"
-	var m := BoxMesh.new()
-	m.size = Vector3(2.4, 1.3, 0.05)
-	beam.mesh = m
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(0.62, 0.91, 1.0)
-	beam.material_override = mat
-	sweep_light.add_child(beam)
+	sweep_light.add_child(sweep_beam())
 	var l := SpotLight3D.new()
 	l.name = "Spot"
 	l.light_color = Color(0.62, 0.91, 1.0)
@@ -348,6 +341,116 @@ func _sweep_light() -> void:
 	l.spot_angle = 22.0
 	l.rotation = Vector3(-0.5, 0.0, 0.0)
 	sweep_light.add_child(l)
+
+## A phone flashlight on Fony. Local to the player: yaw is his look, and the cone points where he faces.
+static func phone_light() -> SpotLight3D:
+	var l := SpotLight3D.new()
+	l.name = "PhoneLight"
+	l.light_color = Color("fff4dc")
+	l.light_energy = 6.5
+	l.spot_range = 11.0
+	l.spot_angle = 16.0
+	l.spot_attenuation = 1.4
+	l.shadow_enabled = false
+	var handset := MeshInstance3D.new()
+	handset.name = "Handset"
+	var box := BoxMesh.new()
+	box.size = Vector3(0.06, 0.11, 0.012)
+	handset.mesh = box
+	handset.position = Vector3(0.04, -0.02, 0.04)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("111114")
+	mat.emission_enabled = true
+	mat.emission = Color("fff6e0")
+	mat.emission_energy_multiplier = 0.4
+	handset.material_override = mat
+	l.add_child(handset)
+	return l
+
+func _ensure_phone() -> void:
+	var pl = host.player
+	if pl == null or pl.get_node_or_null("PhoneLight") != null:
+		return
+	pl.add_child(phone_light())
+
+func _phone_tick() -> void:
+	var pl = host.player
+	if pl == null:
+		return
+	var l := pl.get_node_or_null("PhoneLight") as SpotLight3D
+	if l == null:
+		return
+	var on := state == "play" or state == "found"
+	l.visible = on
+	if not on:
+		return
+	var yaw: float = pl.camera_yaw
+	# Hand height, just to the right of his facing, so the spot leaves the phone.
+	l.position = Vector3(-sin(yaw) * 0.18 + cos(yaw) * 0.16, 1.02, -cos(yaw) * 0.22 - sin(yaw) * 0.16)
+	l.rotation = Vector3(0.18, yaw, 0.0)
+
+## A shaft you can see, from the south windows into the room. The spot is the light; this is the cone.
+static func sweep_beam() -> MeshInstance3D:
+	var beam := MeshInstance3D.new()
+	beam.name = "Beam"
+	var m := BoxMesh.new()
+	m.size = Vector3(2.2, 4.6, 9.0)
+	beam.mesh = m
+	beam.position = Vector3(0.0, -1.1, -4.6)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(1.0, 0.72, 0.4, 0.07)
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.58, 0.24)
+	mat.emission_energy_multiplier = 0.35
+	beam.material_override = mat
+	var core := MeshInstance3D.new()
+	core.name = "Core"
+	var inner := BoxMesh.new()
+	inner.size = Vector3(0.55, 4.2, 8.6)
+	core.mesh = inner
+	core.position = Vector3(0, 0, 0)
+	var core_mat := StandardMaterial3D.new()
+	core_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	core_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	core_mat.albedo_color = Color(1.0, 0.9, 0.62, 0.12)
+	core_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	core.material_override = core_mat
+	beam.add_child(core)
+	beam.add_child(_sweep_motes())
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return beam
+
+static func _sweep_motes() -> MultiMeshInstance3D:
+	var mote_tex := load("res://districts/solar_arcade_dark/art/mote.png") as Texture2D
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.28, 0.28)
+	if mote_tex != null:
+		var sm := StandardMaterial3D.new()
+		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		sm.albedo_texture = mote_tex
+		sm.albedo_color = Color(1.0, 0.86, 0.55, 0.8)
+		sm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		sm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		quad.material = sm
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = quad
+	mm.instance_count = 72
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 303
+	for i in mm.instance_count:
+		var p := Vector3(rng.randf_range(-0.9, 0.9), rng.randf_range(-3.2, 1.0), rng.randf_range(-8.4, -0.6))
+		var sc := rng.randf_range(0.45, 1.3)
+		mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(sc, sc, sc)), p))
+	var inst := MultiMeshInstance3D.new()
+	inst.name = "Dust"
+	inst.multimesh = mm
+	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return inst
 
 func _sweep_tick() -> void:
 	if sweep_light == null or not is_instance_valid(sweep_light):
