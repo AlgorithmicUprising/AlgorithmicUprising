@@ -293,7 +293,7 @@
     },
     "p4_zero": {
       "title": "CINEMATIC P.4 Zero",
-      "note": "Act I M4 first pass (Nov 20 2026). Beats: 1 the breaker and the power cascade; 2 the drone logs a voluntary disappearance; 3 Zero boots (cutout puppet: slump -> boot -> awake), 'Hi. I'm Zero.', phone header ??? -> ZERO; 4 the ZR-0 plate on the back of his CRT; 5 Dusk, CLEARANCE, Fony's mom, 'The contest will wait. The heat won't.', Stillwater; 6 the title card. Dialogue is the script's (Fahrenheit swap: 'under thirty degrees' -> 'under eighty-five degrees'; the plate moved from his chest to the back of his CRT per the brief). PLACEHOLDERS: no servo/arm rig or jacket animation (narrated), no ceiling fans, the billboard update is narrated (the billboard isn't visible from inside), no music under the title card (text + SFX only).",
+      "note": "Act I M4 first pass (Nov 20 2026). Beats: 1 the breaker and the power cascade; 2 the drone logs a voluntary disappearance; 3 Zero boots (cutout puppet: slump -> boot -> awake), 'Hi. I'm Zero.', phone header ??? -> ZERO; 4 the ZR-0 plate on the back of his CRT; 5 Dusk, CLEARANCE, Fony's mom, 'The contest will wait. The heat won't.', Stillwater; 6 the title card. Dialogue is the script's (Fahrenheit swap: 'under thirty degrees' -> 'under eighty-five degrees'; the plate moved from his chest to the back of his CRT per the brief). The boot is played on the puppet (slump, the jacket shrug, awake). Those actions are not narrated. PLACEHOLDERS: no ceiling fans, the billboard update is narrated (the billboard isn't visible from inside), no music under the title card (text + SFX only).",
       "steps": [
         [
           "LOCK"
@@ -384,8 +384,8 @@
           "slump"
         ],
         [
-          "NARRATE",
-          "On the workbench, the CRT flares bright lime green."
+          "WAIT",
+          1.2
         ],
         [
           "HOST",
@@ -393,8 +393,8 @@
           "boot"
         ],
         [
-          "NARRATE",
-          "The body twitches. Servos whine. The torso sits up with a sound like a shopping cart rolling over a grate. He shrugs the leather jacket on: badly, then correctly."
+          "WAIT",
+          1.6
         ],
         [
           "HOST",

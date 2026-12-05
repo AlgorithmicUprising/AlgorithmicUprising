@@ -3,9 +3,9 @@ extends Node3D
 ## (assets/zero_puppet/: the body in the leather jacket, the cream CRT head, the lime glyph faces).
 ## He starts without the red ? on the chest. zero_patch.png is that mark, same frame as the body, shown
 ## only after the gift (save flag zero_chest_patch). The ZR-0 plate on the back of the CRT stays.
-## Flat cards like Fony's, facing the room; the front cards are single-sided, so from behind you see the back of the
-## CRT with the serial plate: "DUSK DYNAMICS · ZR-0 · PROPERTY OF" and the rest scratched out (the script has Fony
-## read it in P.4). The painted body already wears the jacket. Servo arms ride at the shoulders and the shrug
+## The front cards are single-sided. zero_body_back.png and zero_head_back.png are the matching back
+## sheet (jacket, cargo pants, boots, gloves, cracked CRT, vents, cord). The serial plate on the CRT back
+## still reads "DUSK DYNAMICS · ZR-0 / PROPERTY OF ////////". Servo arms ride at the shoulders and the shrug
 ## (badly, then correctly) plays on "boot". The body's back is the jacket, not a blank card.
 ## OPEN: P4_TITLE_SONG lives on the story host. This puppet does not play audio.
 ##
@@ -19,6 +19,9 @@ const PLATE_TEXT := "DUSK DYNAMICS · ZR-0\nPROPERTY OF ////////"
 const JACKET_SHRUG_S := 1.35
 const LEATHER := Color("1c1e22")
 const LEATHER_EDGE := Color("3a3e46")
+const PAPER := Color("e8e4da")
+const INK := Color("121214")
+const YELLOW := Color("e2ff3d")
 const SERVO := Color("6a6e76")
 const HAND := Color("8d9096")
 
@@ -32,20 +35,32 @@ var arm_l: Node3D
 var arm_r: Node3D
 var current := "off"
 var shrug_t := -1.0
+var pose_name := "idle"
+
+static func deadpan_tex() -> Texture2D:
+	return load(ART + "zero_face_deadpan.png")
 
 func _ready() -> void:
 	name = "ZeroPuppet"
+	add_to_group("zero_puppet")
 	body = _card("Body", "zero_body.png", PX)
 	body.position = Vector3(0.0, 0.47, 0.0)
 	chest_patch = _card("ChestPatch", "zero_patch.png", PX)
 	chest_patch.position = body.position + Vector3(0.0, 0.0, 0.02)
 	chest_patch.visible = false
-	var body_back := _quad("BodyBack", Vector2(0.58, 0.78), LEATHER)
-	body_back.position = Vector3(0.0, 0.48, -0.025)
+	var jacket := Node3D.new()
+	jacket.name = "Jacket"
+	add_child(jacket)
+	# Same frame and pixel size as the front body, facing the other way.
+	var body_back := _card("BodyBack", "zero_body_back.png", PX, jacket)
+	body_back.position = body.position + Vector3(0.0, 0.0, -0.04)
+	body_back.rotation.y = PI
 	var seam := _quad("BodySeam", Vector2(0.045, 0.62), LEATHER_EDGE)
 	seam.position = Vector3(0.0, 0.5, -0.03)
-	var collar := _quad("JacketCollar", Vector2(0.34, 0.08), LEATHER_EDGE)
+	seam.visible = false
+	var collar := _quad("JacketCollar", Vector2(0.34, 0.08), LEATHER_EDGE, jacket)
 	collar.position = Vector3(0.0, 0.82, -0.028)
+	collar.visible = false
 	arm_l = _arm("ServoArmL", -0.3)
 	arm_r = _arm("ServoArmR", 0.3)
 	head = Node3D.new()
@@ -54,18 +69,26 @@ func _ready() -> void:
 	add_child(head)
 	head_card = _card("HeadCard", "zero_head.png", PX, head)
 	head_card.position = Vector3(0.0, 0.02, 0.01)
-	face = _card("Face", "zero_face_loading.png", 0.0015, head)
-	face.position = Vector3(-0.06, 0.25, 0.02)
-	var back := _quad("HeadBack", Vector2(0.78, 0.6), Color("d9cfb4"), head)
-	back.position = Vector3(0.02, 0.24, -0.03)
+	var screen := Node3D.new()
+	screen.name = "Screen"
+	screen.position = Vector3(-0.06, 0.25, 0.02)
+	head.add_child(screen)
+	face = _card("Face", "zero_face_loading.png", 0.0015, screen)
+	var back := _card("HeadBack", "zero_head_back.png", PX, head)
+	back.position = Vector3(0.0, 0.02, -0.03)
+	back.rotation.y = PI
 	back_plate = Label3D.new()
 	back_plate.name = "SerialPlate"
 	back_plate.text = PLATE_TEXT
-	back_plate.font_size = 28
-	back_plate.pixel_size = 0.0028
-	back_plate.modulate = Color("2c2a26")
+	back_plate.font_size = 22
+	# Sized to the painted plate on zero_head_back.png. The string stays the script's.
+	back_plate.pixel_size = 0.00072
+	back_plate.modulate = Color("e8e4da")
 	back_plate.outline_size = 0
-	back_plate.position = Vector3(0.02, 0.22, -0.045)
+	back_plate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	back_plate.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	# Plate center in the back sheet, swung around with the card's half turn.
+	back_plate.position = Vector3(0.153, 0.217, -0.045)
 	back_plate.rotation.y = PI
 	head.add_child(back_plate)
 	stage("off")
@@ -99,6 +122,9 @@ func set_patch(on: bool) -> void:
 	if chest_patch != null:
 		chest_patch.visible = on
 
+func wear_patch(on: bool) -> void:
+	set_patch(on)
+
 func stage(s: String) -> void:
 	current = s
 	visible = s != "off"
@@ -122,8 +148,24 @@ func stage(s: String) -> void:
 			head.position = Vector3(0.0, 0.88, 0.0)
 			body.rotation.z = 0.0
 			face.visible = true
-			face.texture = load(ART + "zero_face_deadpan.png") as Texture2D
+			face.texture = deadpan_tex()
+			pose_name = "idle"
 			_arms(0.08, 0.15, -0.08, 0.15)
+
+## HQ calls this while someone is talking to him. The cinematic uses stage() and _process().
+func drive(_delta: float, talking: bool) -> void:
+	if current == "boot":
+		pose_name = "boot"
+		return
+	pose_name = "talk" if talking else "idle"
+	if current != "awake":
+		return
+	if talking:
+		_arms(-0.1, 0.2, -0.7, 0.85)
+		arm_l.position.z = 0.04
+		arm_r.position.z = 0.07
+	else:
+		_arms(0.08, 0.15, -0.08, 0.15)
 
 func _process(delta: float) -> void:
 	if shrug_t < 0.0 or current != "boot":
@@ -144,7 +186,8 @@ func _arms(lz: float, le: float, rz: float, re: float) -> void:
 	if arm_l == null:
 		return
 	# In front only while the shrug plays. At rest they sit behind the approved front card.
-	var z := 0.08 if current == "boot" else -0.05
+	# Between the two cards at rest, so a turn shows the painted back, not the shrug sleeves.
+	var z := 0.08 if current == "boot" else -0.012
 	arm_l.position.z = z
 	arm_r.position.z = z
 	arm_l.rotation.z = lz
@@ -157,24 +200,18 @@ func _arm(node_name: String, x: float) -> Node3D:
 	pivot.name = node_name
 	pivot.position = Vector3(x, 0.76, 0.06)
 	add_child(pivot)
-	var upper := _limb("Upper", 0.16, LEATHER_EDGE)
-	upper.position = Vector3(0.0, -0.08, 0.0)
+	var upper := _layer("Upper", _sleeve(false))
+	upper.position = Vector3(0.0, -0.1, 0.0)
 	pivot.add_child(upper)
 	var elbow := Node3D.new()
 	elbow.name = "Elbow"
-	elbow.position = Vector3(0.0, -0.16, 0.0)
+	elbow.position = Vector3(0.0, -0.2, 0.0)
 	pivot.add_child(elbow)
-	var fore := _limb("Fore", 0.14, SERVO)
-	fore.position = Vector3(0.0, -0.07, 0.0)
+	var fore := _layer("Fore", _sleeve(true))
+	fore.position = Vector3(0.0, -0.08, 0.0)
 	elbow.add_child(fore)
-	var hand := MeshInstance3D.new()
-	hand.name = "Hand"
-	var sphere := SphereMesh.new()
-	sphere.radius = 0.048
-	sphere.height = 0.096
-	hand.mesh = sphere
-	hand.position = Vector3(0.0, -0.15, 0.0)
-	hand.material_override = _mat(HAND)
+	var hand := _layer("Hand", _hand_img())
+	hand.position = Vector3(0.0, -0.16, 0.01)
 	elbow.add_child(hand)
 	return pivot
 
@@ -193,3 +230,51 @@ func _mat(c: Color) -> StandardMaterial3D:
 	m.albedo_color = c
 	m.roughness = 0.72
 	return m
+
+func _layer(node_name: String, img: Image) -> Sprite3D:
+	var s := Sprite3D.new()
+	s.name = node_name
+	s.texture = ImageTexture.create_from_image(img)
+	s.pixel_size = 0.0042
+	s.double_sided = false
+	s.shaded = false
+	s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	s.alpha_scissor_threshold = 0.4
+	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return s
+
+func _sleeve(fore: bool) -> Image:
+	var img := Image.create(28, 64, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for y in 64:
+		for x in 28:
+			var edge := x < 2 or x > 25
+			var stitch := x == 5 and y % 4 < 2
+			var band := fore and y < 8
+			var c := SERVO if fore else LEATHER
+			if edge:
+				c = INK
+			elif band:
+				c = LEATHER_EDGE
+			elif stitch:
+				c = YELLOW
+			_px(img, x, y, c)
+	return img
+
+func _hand_img() -> Image:
+	var img := Image.create(28, 28, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for y in 28:
+		for x in 28:
+			var d := Vector2(x - 14, y - 14).length()
+			if d <= 11.0:
+				_px(img, x, y, HAND if d > 7.0 else PAPER)
+			elif d <= 12.5:
+				_px(img, x, y, INK)
+	return img
+
+func _px(img: Image, x: int, y: int, c: Color) -> void:
+	if x < 0 or y < 0 or x >= img.get_width() or y >= img.get_height():
+		return
+	img.set_pixel(x, (img.get_height() - 1) - y, c)
