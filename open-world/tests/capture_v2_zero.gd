@@ -44,7 +44,14 @@ func _ready() -> void:
 	z.set_patch(true)
 	await _shot(cam, ZERO_AT + Vector3(0, 0.85, 0), ZERO_AT + Vector3(-2.4, 1.35, 0.15), out + "/v2-patch-on.png")
 	z.set_patch(false)
-	await _clip(cam, z, out + "/v2-p4-frames")
+	var other := Puppet.new()
+	other.position = ZERO_AT + Vector3(0.0, 0.0, 1.7)
+	other.rotation.y = PI * 0.5
+	room.add_child(other)
+	other.stage("awake")
+	await _shot(cam, ZERO_AT + Vector3(0.0, 0.8, 0.85), ZERO_AT + Vector3(-3.8, 1.45, 0.85), out + "/v2-side-by-side.png")
+	other.queue_free()
+	await _turn(cam, z, out + "/v2-turn-frames")
 	room.queue_free()
 	await _phone(out)
 	get_tree().quit()
@@ -85,23 +92,14 @@ func _phone(out: String) -> void:
 	print("screenshot ", out + "/v2-phone.png err ", image.save_png(out + "/v2-phone.png"))
 	hud.queue_free()
 
-func _clip(cam: Camera3D, z: Node3D, dir: String) -> void:
+func _turn(cam: Camera3D, z: Node3D, dir: String) -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
-	var look := ZERO_AT + Vector3(0, 0.9, 0)
-	var from := ZERO_AT + Vector3(-2.6, 1.45, 0.35)
-	var n := 0
-	z.stage("slump")
-	for _i in 14:
-		await _frame(cam, look, from, dir, n)
-		n += 1
-	z.stage("boot")
-	z.shrug_t = -1.0
-	for i in 18:
-		z._shrug(float(i) / 17.0)
-		await _frame(cam, look, from, dir, n)
-		n += 1
+	var look := ZERO_AT + Vector3(0.0, 0.85, 0.0)
+	var from := ZERO_AT + Vector3(-3.1, 1.4, 0.15)
 	z.stage("awake")
-	for _i in 16:
+	var n := 0
+	for i in 40:
+		z.rotation.y = -PI * 0.5 + (float(i) / 39.0) * PI
 		await _frame(cam, look, from, dir, n)
 		n += 1
 	print("frames ", n, " ", dir)

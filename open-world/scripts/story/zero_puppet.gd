@@ -3,9 +3,9 @@ extends Node3D
 ## (assets/zero_puppet/: the body in the leather jacket, the cream CRT head, the lime glyph faces).
 ## He starts without the red ? on the chest. zero_patch.png is that mark, same frame as the body, shown
 ## only after the gift (save flag zero_chest_patch). The ZR-0 plate on the back of the CRT stays.
-## Flat cards like Fony's, facing the room; the front cards are single-sided, so from behind you see the back of the
-## CRT with the serial plate: "DUSK DYNAMICS · ZR-0 · PROPERTY OF" and the rest scratched out (the script has Fony
-## read it in P.4). The painted body already wears the jacket. Servo arms ride at the shoulders and the shrug
+## The front cards are single-sided. zero_body_back.png and zero_head_back.png are the matching back
+## sheet (jacket, cargo pants, boots, gloves, cracked CRT, vents, cord). The serial plate on the CRT back
+## still reads "DUSK DYNAMICS · ZR-0 / PROPERTY OF ////////". Servo arms ride at the shoulders and the shrug
 ## (badly, then correctly) plays on "boot". The body's back is the jacket, not a blank card.
 ## OPEN: P4_TITLE_SONG lives on the story host. This puppet does not play audio.
 ##
@@ -51,13 +51,16 @@ func _ready() -> void:
 	var jacket := Node3D.new()
 	jacket.name = "Jacket"
 	add_child(jacket)
-	var body_back := _quad("BodyBack", Vector2(0.62, 0.9), LEATHER, jacket)
-	body_back.position = Vector3(0.0, 0.48, -0.025)
-	_paint(body_back, _jacket_back())
+	# Same frame and pixel size as the front body, facing the other way.
+	var body_back := _card("BodyBack", "zero_body_back.png", PX, jacket)
+	body_back.position = body.position + Vector3(0.0, 0.0, -0.04)
+	body_back.rotation.y = PI
 	var seam := _quad("BodySeam", Vector2(0.045, 0.62), LEATHER_EDGE)
 	seam.position = Vector3(0.0, 0.5, -0.03)
+	seam.visible = false
 	var collar := _quad("JacketCollar", Vector2(0.34, 0.08), LEATHER_EDGE, jacket)
 	collar.position = Vector3(0.0, 0.82, -0.028)
+	collar.visible = false
 	arm_l = _arm("ServoArmL", -0.3)
 	arm_r = _arm("ServoArmR", 0.3)
 	head = Node3D.new()
@@ -71,17 +74,21 @@ func _ready() -> void:
 	screen.position = Vector3(-0.06, 0.25, 0.02)
 	head.add_child(screen)
 	face = _card("Face", "zero_face_loading.png", 0.0015, screen)
-	var back := _quad("HeadBack", Vector2(0.78, 0.6), Color("d9cfb4"), head)
-	back.position = Vector3(0.02, 0.24, -0.03)
-	_paint(back, _crt_back())
+	var back := _card("HeadBack", "zero_head_back.png", PX, head)
+	back.position = Vector3(0.0, 0.02, -0.03)
+	back.rotation.y = PI
 	back_plate = Label3D.new()
 	back_plate.name = "SerialPlate"
 	back_plate.text = PLATE_TEXT
-	back_plate.font_size = 28
-	back_plate.pixel_size = 0.0028
-	back_plate.modulate = Color("2c2a26")
+	back_plate.font_size = 22
+	# Sized to the painted plate on zero_head_back.png. The string stays the script's.
+	back_plate.pixel_size = 0.00072
+	back_plate.modulate = Color("e8e4da")
 	back_plate.outline_size = 0
-	back_plate.position = Vector3(0.02, 0.22, -0.045)
+	back_plate.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	back_plate.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	# Plate center in the back sheet, swung around with the card's half turn.
+	back_plate.position = Vector3(0.153, 0.217, -0.045)
 	back_plate.rotation.y = PI
 	head.add_child(back_plate)
 	stage("off")
@@ -179,7 +186,8 @@ func _arms(lz: float, le: float, rz: float, re: float) -> void:
 	if arm_l == null:
 		return
 	# In front only while the shrug plays. At rest they sit behind the approved front card.
-	var z := 0.08 if current == "boot" else -0.14
+	# Between the two cards at rest, so a turn shows the painted back, not the shrug sleeves.
+	var z := 0.08 if current == "boot" else -0.012
 	arm_l.position.z = z
 	arm_r.position.z = z
 	arm_l.rotation.z = lz
@@ -223,14 +231,6 @@ func _mat(c: Color) -> StandardMaterial3D:
 	m.roughness = 0.72
 	return m
 
-func _paint(mi: MeshInstance3D, img: Image) -> void:
-	var m := mi.material_override as StandardMaterial3D
-	m.albedo_texture = ImageTexture.create_from_image(img)
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	m.alpha_scissor_threshold = 0.4
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-
 func _layer(node_name: String, img: Image) -> Sprite3D:
 	var s := Sprite3D.new()
 	s.name = node_name
@@ -272,43 +272,6 @@ func _hand_img() -> Image:
 				_px(img, x, y, HAND if d > 7.0 else PAPER)
 			elif d <= 12.5:
 				_px(img, x, y, INK)
-	return img
-
-func _jacket_back() -> Image:
-	var img := Image.create(96, 140, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	for y in 140:
-		var half := 18 + int(float(y) * 0.16)
-		for x in range(48 - half, 48 + half):
-			var edge: bool = abs(x - 48) >= half - 2
-			var seam: bool = abs(x - 48) <= 1 and y % 5 < 2
-			var c := Color("3a4048")
-			if edge:
-				c = PAPER
-			elif seam:
-				c = YELLOW
-			_px(img, x, y, c)
-	return img
-
-func _crt_back() -> Image:
-	var img := Image.create(120, 90, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	for y in 90:
-		for x in 120:
-			var dx := (float(x) - 60.0) / 54.0
-			var dy := (float(y) - 45.0) / 38.0
-			if dx * dx + dy * dy > 1.0:
-				continue
-			var c := Color("d9cfb4")
-			if abs(x - 28) < 2 and y > 20 and y < 70 and (y / 5) % 2 == 0:
-				c = Color("8a8172")
-			if abs(y - 18) < 1 and x > 24 and x < 96:
-				c = Color("6e675c")
-			_px(img, x, y, c)
-	for y in range(34, 58):
-		for x in range(40, 82):
-			var rim := x == 40 or x == 81 or y == 34 or y == 57
-			_px(img, x, y, Color("c4bba6") if rim else Color("b7ad98"))
 	return img
 
 func _px(img: Image, x: int, y: int, c: Color) -> void:
