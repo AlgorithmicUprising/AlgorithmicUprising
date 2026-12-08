@@ -390,6 +390,8 @@ func respawn() -> void:
 	pipe_air_pipe = null
 	qp_state = ""
 	qp_pending = 0.0
+	if trick == "bail":
+		_end_bail()
 	_cam_arm_len = CAM_SPRING_DEFAULT
 	global_position = spawn_position
 	rotation.y = spawn_yaw
@@ -412,6 +414,7 @@ func _physics_process(delta: float) -> void:
 	_tick_spray_puff(delta)
 	_simulate(delta)
 	_keep_in_bounds()
+	_recover_bail_after_landing()
 	_pose(delta)
 
 func start_visual_demo(kind: String) -> void:
@@ -1045,12 +1048,16 @@ func _tricks(delta: float) -> void:
 	if bail_time > 0.0:
 		bail_time = maxf(0.0, bail_time - delta)
 		trick = "bail"
-		if bail_time <= 0.0 and is_on_floor():
-			trick = ""
-			board_caught = true
-			skating = true
-		_push_trick()
-		return
+	if trick == "bail":
+		# The bail is over once its 0.6 s ran out AND he is back on something solid. The old check only looked at
+		# is_on_floor() on the one tick the timer hit 0, so a bail that ended in the air (falling off a rail, a ledge edge or
+		# the bowl coping) left trick == "bail" forever: the bail pose stuck, Shift only flipped `skating` under it, and no
+		# trick could start (every starter needs trick == "").
+		if bail_time <= 0.0 and _bail_settled():
+			_end_bail()
+		else:
+			_push_trick()
+			return
 	var asked := trick_request
 	trick_request = ""
 	if asked == "" and not external_move_active and not pad_menu and Input.is_action_just_pressed("trick"):
@@ -1103,6 +1110,25 @@ func _tricks(delta: float) -> void:
 		if trick_time >= LAND_S:
 			trick = ""
 	_push_trick()
+
+## True when the body is resting on something after a bail: the floor, a ramp / bowl curve, or a quarter-pipe state.
+func _bail_settled() -> bool:
+	return is_on_floor() or on_ground()
+
+## Safety net, every physics tick: the grind step and the quarter-pipe set-up return before _tricks(), so a bail whose
+## 0.6 s ran out in the air is also cleared here once he is back on something solid.
+func _recover_bail_after_landing() -> void:
+	if trick == "bail" and bail_time <= 0.0 and _bail_settled():
+		_end_bail()
+		_push_trick()
+
+## Leave the bail: normal stance, board caught, back on the board (the Phase 1e bail always returned him to skating).
+func _end_bail() -> void:
+	trick = ""
+	trick_next = ""
+	bail_time = 0.0
+	board_caught = true
+	skating = true
 
 func _start_air(kind: String) -> void:
 	say({"ollie": "OLLIE", "flip": "KICKFLIP", "grab": "MELON"}.get(kind, kind.to_upper()))
@@ -1458,6 +1484,8 @@ func _recover_safe() -> void:
 	qp_state = ""
 	qp_pending = 0.0
 	pumping = false
+	if trick == "bail":
+		_end_bail()
 	global_position = back
 	rotation.y = yaw
 
