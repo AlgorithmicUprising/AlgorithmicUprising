@@ -15,6 +15,15 @@ const FALLBACK := {
 	"front_left": ["front_left", "front"],
 	"front_right": ["front_right", "front", "right"],
 }
+# If a front-quarter clip is missing, favor the same-side painting before
+# a straight-on fallback. The raw comparison keeps the original choices.
+const STABLE_FRONT_FALLBACK := {
+	"front_left": ["front_left", "left", "front"],
+	"front_right": ["front_right", "right", "front"],
+}
+const DIR_STEP := PI / 4.0
+const VIEW_MARGIN := 4.0 * PI / 180.0
+const CAM_MIN_HORIZONTAL_SQ := 0.001 * 0.001
 const ATLAS_SCALE := 0.5
 # Phase 1a timing. Defaults match player_controller.gd; the live sprite passes the
 # body's own values in ctx (pop_vy, gravity, crouch_s, jump_vy).
@@ -60,17 +69,22 @@ var _prev_bail := false
 var _ready_mode := false
 var _loaded := false
 var _end_push := false
+## Opt in from the player renderer; headless callers keep the raw control unless requested.
+var stabilize_view := false
+var selected_direction_index := -1
+
+func _signed_heading(facing_yaw: float, to_cam: Vector2) -> float:
+	var face := Vector2(-sin(facing_yaw), -cos(facing_yaw))
+	return atan2(to_cam.y * face.x - to_cam.x * face.y, to_cam.dot(face))
+
+func _nearest_sector(heading: float) -> int:
+	return posmod(int(round(heading / DIR_STEP)), DIRS.size())
 
 func direction_index(facing_yaw: float, camera_x: float, camera_z: float, origin_x: float, origin_z: float) -> int:
 	var to_cam := Vector2(camera_x - origin_x, camera_z - origin_z)
-	if to_cam.length() < 0.001:
+	if to_cam.length_squared() < CAM_MIN_HORIZONTAL_SQ:
 		return 0
-	to_cam = to_cam.normalized()
-	var face := Vector2(-sin(facing_yaw), -cos(facing_yaw))
-	var cross_y := to_cam.y * face.x - to_cam.x * face.y
-	var dot := to_cam.dot(face)
-	var signed := atan2(cross_y, dot)
-	return posmod(int(round(signed / (PI / 4.0))), 8)
+	return _nearest_sector(_signed_heading(facing_yaw, to_cam))
 
 func direction_name(facing_yaw: float, camera_x: float, camera_z: float, origin_x: float, origin_z: float) -> String:
 	return DIRS[direction_index(facing_yaw, camera_x, camera_z, origin_x, origin_z)]
@@ -139,12 +153,12 @@ func _load_catalog(catalog: Dictionary, tag: String) -> void:
 func step(delta: float, ctx: Dictionary) -> String:
 	ensure_loaded()
 	_notify(ctx)
-	_advance_push(delta, ctx)
+	var dir := _dir(ctx)
+	_advance_push(delta, ctx, dir)
 	if ctx.get("trick", "") == "land":
 		land_hold += delta
 	else:
 		land_hold = 0.0
-	var dir := _dir(ctx)
 	if phase != "":
 		trans_time += delta
 		var tname := _resolve(phase, dir)
@@ -154,7 +168,10 @@ func step(delta: float, ctx: Dictionary) -> String:
 	var state := _state(ctx)
 	var name := _resolve(state, dir)
 	if name != clip:
-		clip = name
+		if stabilize_view and state == visual_state and state in ["idle", "cruise", "walk"]:
+			_switch_locomotion_view(name, state, ctx)
+		else:
+			clip = name
 		if state != visual_state:
 			clip_time = 0.0
 	visual_state = state
@@ -212,7 +229,7 @@ func _notify(ctx: Dictionary) -> void:
 	push_phase = -1.0
 	push_frame = -1.0
 
-func _advance_push(delta: float, ctx: Dictionary) -> void:
+func _advance_push(delta: float, ctx: Dictionary, dir: String) -> void:
 	if cruise_gap > 0.0:
 		cruise_gap = maxf(0.0, cruise_gap - delta)
 	var trick := str(ctx.get("trick", ""))
@@ -228,7 +245,7 @@ func _advance_push(delta: float, ctx: Dictionary) -> void:
 	if push_frame < 0.0:
 		push_phase = -1.0
 		return
-	var push_clip := _resolve("push", _dir(ctx))
+	var push_clip := _resolve("push", dir)
 	var count := maxi(_count(push_clip), 1)
 	var fps := _fps(push_clip)
 	var window := _push_contact(push_clip)
@@ -321,10 +338,41 @@ func _grind_state(ctx: Dictionary) -> String:
 	return "grind"
 
 func _dir(ctx: Dictionary) -> String:
-	return direction_name(float(ctx.get("facing_yaw", 0.0)), float(ctx.get("camera_x", 0.0)), float(ctx.get("camera_z", 4.0)), float(ctx.get("origin_x", 0.0)), float(ctx.get("origin_z", 0.0)))
+	var yaw := float(ctx.get("facing_yaw", 0.0))
+	var to_cam := Vector2(
+		float(ctx.get("camera_x", 0.0)) - float(ctx.get("origin_x", 0.0)),
+		float(ctx.get("camera_z", 4.0)) - float(ctx.get("origin_z", 0.0))
+	)
+	if to_cam.length_squared() < CAM_MIN_HORIZONTAL_SQ:
+		if not stabilize_view or selected_direction_index < 0:
+			selected_direction_index = 0
+		return DIRS[selected_direction_index]
+	var heading := _signed_heading(yaw, to_cam)
+	if stabilize_view and selected_direction_index >= 0:
+		var center := float(selected_direction_index) * DIR_STEP
+		# Wrap across the back view; otherwise +PI/-PI can appear to be a full turn.
+		if absf(wrapf(heading - center, -PI, PI)) <= DIR_STEP * 0.5 + VIEW_MARGIN:
+			return DIRS[selected_direction_index]
+	selected_direction_index = _nearest_sector(heading)
+	return DIRS[selected_direction_index]
+
+func _switch_locomotion_view(next_clip: String, state: String, ctx: Dictionary) -> void:
+	# Physics-driven tricks already get their phase from the movement context.
+	# Preserve the clock in normalized clip units only for ordinary locomotion.
+	var frames := _count(clip)
+	var progress := clip_time * _playback_fps(state, ctx) / float(maxi(frames, 1))
+	if bool(_clip(clip).get("loop", false)):
+		progress = fposmod(progress, 1.0)
+	else:
+		progress = clampf(progress, 0.0, 1.0)
+	clip = next_clip
+	clip_time = progress * float(maxi(_count(clip), 1)) / _playback_fps(state, ctx)
 
 func _resolve(state: String, dir: String) -> String:
-	for candidate in FALLBACK.get(dir, ["front"]):
+	var choices: Array = FALLBACK.get(dir, ["front"])
+	if stabilize_view and STABLE_FRONT_FALLBACK.has(dir):
+		choices = STABLE_FRONT_FALLBACK[dir]
+	for candidate in choices:
 		var anim_name: String = "%s_%s" % [state, candidate]
 		if clips.has(anim_name):
 			return anim_name
