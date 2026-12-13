@@ -1,0 +1,18 @@
+{
+  "previous": {
+    "lip_width_m": 0.17794620990753174,
+    "crest_height_m": 1.600000023841858
+  },
+  "open_collar": {
+    "lip_width_m": 0.25999604165554047,
+    "crest_height_m": 1.6390087604522705
+  },
+  "collar_start_index": 35191,
+  "collar_vertices": 715,
+  "zip_collar_join_m": [
+    0.0,
+    0.0
+  ],
+  "minimum_collar_to_optic_vertex_m": 0.09654136747121811,
+  "minimum_clearance_frame": 20
+}
