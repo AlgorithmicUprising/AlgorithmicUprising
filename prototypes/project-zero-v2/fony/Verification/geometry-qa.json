@@ -1,0 +1,29 @@
+{
+  "previous": {
+    "shoulder_span_m": 0.5444355010986328,
+    "rib_depth_m": 0.291985422372818,
+    "upper_leg_depth_m": 0.1543705342337489,
+    "face_digest": "e309aa04a67c5b7de3faa5ed0d5d4cc7e8a8ee7f2fd2b63a3451ed1b5b356b94"
+  },
+  "revised": {
+    "shoulder_span_m": 0.5444355010986328,
+    "rib_depth_m": 0.291985422372818,
+    "upper_leg_depth_m": 0.1543705342337489,
+    "face_digest": "e309aa04a67c5b7de3faa5ed0d5d4cc7e8a8ee7f2fd2b63a3451ed1b5b356b94"
+  },
+  "silhouette_change_percent": {
+    "shoulder_span_m": 0.0,
+    "rib_depth_m": 0.0,
+    "upper_leg_depth_m": 0.0
+  },
+  "deck_slab_contacts": [
+    [
+      23,
+      1,
+      0.0062
+    ]
+  ],
+  "foot_solver_ok": true,
+  "arm_and_wrist_ok": true,
+  "ground_clearance_ok": true
+}
