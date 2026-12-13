@@ -13,6 +13,8 @@ func _atlas_scale(fr: Dictionary) -> float:
 
 
 var anim = AnimScript.new()
+var view_probe := false
+var view_debug: Dictionary = {}
 var sprite: Sprite3D
 var tex: Texture2D
 var tex_puppet: Texture2D
@@ -41,6 +43,15 @@ var lean_pitch := 0.0
 
 func _ready() -> void:
 	name = "FonySprite"
+	var args := OS.get_cmdline_user_args()
+	var mode := "raw" if args.has("fony_view=raw") else "stable"
+	view_probe = args.has("fony_probe=1")
+	if OS.has_feature("web"):
+		var flags: String = str(JavaScriptBridge.eval("location.search.slice(1)", true))
+		var params := flags.split("&")
+		mode = "raw" if params.has("fony_view=raw") else "stable"
+		view_probe = params.has("fony_probe=1")
+	anim.stabilize_view = mode == "stable"
 	anim.ensure_loaded()
 	tex = load("res://assets/library/fony2d/fony2d_v3_atlas.png")
 	if ResourceLoader.exists("res://assets/library/fony2d/fony2d_puppet_v1_atlas.png"):
@@ -127,6 +138,18 @@ func _physics_process(delta: float) -> void:
 	anchor_extra = body.sprite_anchor_offset() if body.has_method("sprite_anchor_offset") else Vector3.ZERO
 	_apply(not grounded, cam)
 	body.sprite_frame = frame_key
+	if view_probe:
+		view_debug = {
+			"mode": "stable" if anim.stabilize_view else "raw",
+			"raw": anim.direction_name(facing, camera_x, camera_z, global_position.x, global_position.z),
+			"selected": AnimScript.DIRS[anim.selected_direction_index],
+			"action": anim.visual_state,
+			"clip": anim.clip,
+			"frame": anim.frame_index,
+			"pitch_deg": rad_to_deg(cam.global_rotation.x) if cam != null else 0.0,
+		}
+		if OS.has_feature("web"):
+			JavaScriptBridge.eval("window.PZ_FONY_VIEW=%s;" % JSON.stringify(view_debug), true)
 
 func _apply(airborne: bool, cam: Camera3D = null) -> void:
 	var fr := anim.current_frame()
