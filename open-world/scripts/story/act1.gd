@@ -1165,7 +1165,10 @@ func _zero_door() -> void:
 	root.add_child(z)
 	z.name = "ZeroAtDoor"
 	z.stage("awake")
-	z.set_patch(host.flow.save.flag("zero_chest_patch"))
+	var wearing := false
+	if host != null and host.get("flow") != null and host.flow.get("save") != null:
+		wearing = host.flow.save.flag("zero_chest_patch")
+	z.set_patch(wearing)
 
 ## PLACEHOLDER blockout. Nana paints the word on the arcade wall beside the bay door
 ## (the script line). Yard lime is the spray color already in the game. Not a finished mural.

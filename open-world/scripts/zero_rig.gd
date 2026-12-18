@@ -1,4 +1,6 @@
 extends Node3D
+## Block stand-in kept so the gift test can still toggle its chest mark.
+## The character in the room is scripts/story/zero_puppet.gd.
 
 const Parts = preload("res://scripts/block_parts.gd")
 

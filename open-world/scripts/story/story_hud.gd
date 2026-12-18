@@ -3,6 +3,7 @@ extends CanvasLayer
 ## combo meter, line progress, the voice/Fony text box, hesitation prompts and full-screen cards (the flyer).
 ## Built from one style: dark panels, warm text, Zero's lime for anything that comes from the arcade.
 
+const ZeroPuppet = preload("res://scripts/story/zero_puppet.gd")
 const LIME := Color("c8ff3a")
 const COPPER := Color("f0a25a")
 const PAPER := Color("fff6ea")
@@ -353,7 +354,7 @@ const PORTRAITS := {
 ## ZERO uses the shipped deadpan face. Named residents use the approved close-ups.
 func _portrait_for(speaker: String) -> Texture2D:
 	if speaker == "ZERO":
-		return load("res://assets/zero_puppet/zero_face_deadpan.png")
+		return ZeroPuppet.deadpan_tex()
 	var file := str(PORTRAITS.get(speaker, ""))
 	if file == "":
 		return null
@@ -464,7 +465,7 @@ func _build_phone(root: Control) -> void:
 	phone_face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	phone_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	phone_face.visible = false
-	phone_face.texture = load("res://assets/zero_puppet/zero_face_deadpan.png")
+	phone_face.texture = ZeroPuppet.deadpan_tex()
 	av.add_child(phone_face)
 	var names := VBoxContainer.new()
 	names.add_theme_constant_override("separation", 0)
