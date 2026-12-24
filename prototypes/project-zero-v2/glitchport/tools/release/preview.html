@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glitchport free-skate preview</title>
+<style>
+html,body{height:100%;margin:0;background:#161820;color:white;font:16px system-ui}
+body{display:flex;flex-direction:column}nav{display:flex;align-items:center;gap:1rem;padding:.5rem;flex-wrap:wrap}a{color:white}iframe{flex:1;border:0;width:100%}
+</style>
+<nav aria-label="Preview controls"><strong>Glitchport free-skate preview</strong><a href="../">Return to campaign</a><button id="retry">Restart free skate</button><button id="full">Fullscreen</button></nav>
+<iframe title="Glitchport free skate" src="game/index.html" allow="fullscreen"></iframe>
+<script>
+const frame=document.querySelector("iframe");
+const back=document.querySelector("a");
+function focusGame(){frame.contentDocument.querySelector("canvas")?.focus();}
+frame.addEventListener("load",()=>{
+  focusGame();
+  frame.contentWindow.addEventListener("keydown",event=>{
+    if(event.key==="Escape" && !document.fullscreenElement){event.preventDefault();back.focus();}
+  },true);
+});
+document.querySelector("#retry").onclick=()=>frame.contentWindow.location.reload();
+document.querySelector("#full").onclick=async()=>{
+  if(document.fullscreenElement)await document.exitFullscreen();
+  else await document.documentElement.requestFullscreen();
+  focusGame();
+};
+</script>
+</html>
