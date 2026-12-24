@@ -57,17 +57,17 @@ func _ready()->void:
 			elif kind==2:
 				grind_rail(points[4]+Vector3(0,.40,1.7),points[5]+Vector3(0,.40,1.7),color)
 			var marker:=points[1]
-			var north_line:bool = d in [2,3,4]
+			var marked_line:bool = d in [2,3,4,5,6]
 			var nameplate:String = str(r.name).to_upper()
-			var entry := city_sign(marker+Vector3(0,2.25,0),nameplate+"  /  IN" if north_line else nameplate,color,.35)
-			if north_line:
+			var entry := city_sign(marker+Vector3(0,2.25,0),nameplate+"  /  IN" if marked_line else nameplate,color,.35)
+			if marked_line:
 				entry.set_meta("route_entry",r.id)
 				var finish:Vector3 = points[-2].lerp(points[-3],0.32)
 				var exit_sign := city_sign(finish+Vector3.UP*2.0,nameplate+"  /  RETURN",color,.30)
 				exit_sign.set_meta("route_exit",r.id)
 			block(marker + Vector3(0,.04,0),Vector3(3.3,.06,.46),color,false,false,.37)
 		var district_name:String = Plan.DISTRICTS[d][1]
-		if d in [2,3,4]:
+		if d in [2,3,4,5,6]:
 			var recovery_id:String = Plan.DISTRICTS[d][0] + "/recovery"
 			var pad:Vector3 = Plan.district_anchors(d)[recovery_id]
 			var pad_sign := city_sign(pad+Vector3(1.1,4.75,-4),district_name+"  /  SAFE RETURN",color,.58)
@@ -79,6 +79,11 @@ func _ready()->void:
 	var west_fork := station_bypass[-1]
 	city_sign(east_fork+Vector3(8,3,3),"OLD LINE  ↖    SURFACE  ↑",0xe5c998,.47)
 	city_sign(west_fork+Vector3(2,3,8),"OLD LINE  ↑    SURFACE  ←",0xe5c998,.47)
+	# A short public slipway joins the existing waterfront loading road to the
+	# landward side of the seawall. Its foot meets the quay below street grade.
+	_road(PackedVector3Array([Vector3(43,0,355),Vector3(43,-.4,382),Vector3(43,-1.1,406),Vector3(62,-1.1,406)]),8.0,0x58636b,0.2)
+	city_sign(Vector3(45,1.35,401),"STREET RETURN  /  LOADING ROAD",0x97f8e8,.38)
+	city_sign(Vector3(48,2.5,103),"BROWNOUT FLATS  /  SHORTCUT WEST",0xf1ba80,.40)
 	_loading_dock()
 	_fill_terrain()
 	_yard_bowl()

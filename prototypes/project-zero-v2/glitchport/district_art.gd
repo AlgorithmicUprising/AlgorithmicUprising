@@ -122,6 +122,13 @@ func _landmark(d:int)->void:
 			city.block(b+Vector3.UP*62,Vector3(1.7,1.9,1.7),0xff4c59,false,false,1.8)
 			_label(d,29,6,-21,"GLITCHPORT BROADCAST",0xff7498)
 		5:
+			# Warm shelter and a solid bench just outside the shortcut's riding lane.
+			_block(d,18,.48,4.9,Vector3(3.4,.20,.72),0x956542,true)
+			for x in [16.8,19.2]:
+				_block(d,x,.20,4.9,Vector3(.20,.40,.56),0x545052,true)
+				_block(d,x,1.55,5.5,Vector3(.12,3.1,.12),0x805d49,true)
+			_block(d,18,3.14,5.25,Vector3(5,.22,2.2),0xe7a063)
+			_label(d,18,3.75,5.25,"FLATS  /  COURTYARD",0xffcc94)
 			_block(d,33,6,-17,Vector3(27,12,15),0x8a6663,true)
 			for j in range(7):
 				_block(d,22+j*3.8,6.1,-9.25,Vector3(2,1.05,.2),0xf5c17d,false,.45)
@@ -132,6 +139,12 @@ func _landmark(d:int)->void:
 				city.block(a,Vector3(1.38,1.0,.09),[0xa35465,0xab895e,0x72769b][j%3],false)
 			city.beam(p+Vector3(19,2.85,18.4),p+Vector3(36,2.85,18.4),.05,0xe6b98e)
 		6:
+			# A pair of intake risers identifies the service entrance from the saddle.
+			for x in [6.0,8.4]:
+				_block(d,x,2.1,-7.8,Vector3(.50,4.2,.50),0x487d7d,true)
+				_block(d,x,3.58,-7.8,Vector3(.68,.28,.68),0x96e7dd)
+			_block(d,7.2,4.2,-7.8,Vector3(2.9,.5,.5),0x78bfb6)
+			_label(d,7.2,5.0,-7.8,"COLD ROW  /  INTAKE",0xb2ffe8)
 			for j in range(3):
 				var at:=_at(d,33+j*12,0,-27)
 				_block(d,33+j*12,6.8,-27,Vector3(9,13.6,9),0x547171,true)
