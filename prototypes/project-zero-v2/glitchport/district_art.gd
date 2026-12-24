@@ -159,7 +159,7 @@ func _landmark(d:int)->void:
 				_block(d,36,3.4+j*3.35,9.43,Vector3(24,.68,.13),0x88b7e6,false,.4)
 			for x in [22.38,47.61]:
 				_block(d,x,36,9.25,Vector3(.38,71,.55),0x77aff6,false,.65)
-			_label(d,36,11,9,"SPIRE / PUBLIC ACCESS",0x9dcbff)
+			_label(d,36,11,9,"PUBLIC PLAZA  /  TOWER CLOSED",0x9dcbff)
 	bases[d]=p
 
 func _blocks(d:int)->void:

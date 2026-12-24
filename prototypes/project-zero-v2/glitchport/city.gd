@@ -57,7 +57,7 @@ func _ready()->void:
 			elif kind==2:
 				grind_rail(points[4]+Vector3(0,.40,1.7),points[5]+Vector3(0,.40,1.7),color)
 			var marker:=points[1]
-			var marked_line:bool = d in [2,3,4,5,6]
+			var marked_line:bool = d in [2,3,4,5,6,7]
 			var nameplate:String = str(r.name).to_upper()
 			var entry := city_sign(marker+Vector3(0,2.25,0),nameplate+"  /  IN" if marked_line else nameplate,color,.35)
 			if marked_line:
@@ -67,7 +67,7 @@ func _ready()->void:
 				exit_sign.set_meta("route_exit",r.id)
 			block(marker + Vector3(0,.04,0),Vector3(3.3,.06,.46),color,false,false,.37)
 		var district_name:String = Plan.DISTRICTS[d][1]
-		if d in [2,3,4,5,6]:
+		if d in [2,3,4,5,6,7]:
 			var recovery_id:String = Plan.DISTRICTS[d][0] + "/recovery"
 			var pad:Vector3 = Plan.district_anchors(d)[recovery_id]
 			var pad_sign := city_sign(pad+Vector3(1.1,4.75,-4),district_name+"  /  SAFE RETURN",color,.58)
@@ -84,6 +84,8 @@ func _ready()->void:
 	_road(PackedVector3Array([Vector3(43,0,355),Vector3(43,-.4,382),Vector3(43,-1.1,406),Vector3(62,-1.1,406)]),8.0,0x58636b,0.2)
 	city_sign(Vector3(45,1.35,401),"STREET RETURN  /  LOADING ROAD",0x97f8e8,.38)
 	city_sign(Vector3(48,2.5,103),"BROWNOUT FLATS  /  SHORTCUT WEST",0xf1ba80,.40)
+	# Keep the public tower frontage level with the river road at its kerb.
+	_road(PackedVector3Array([Vector3(191,0,355),Vector3(191,0,364.5)]),8.0,0x48535a,.15)
 	_loading_dock()
 	_fill_terrain()
 	_yard_bowl()
