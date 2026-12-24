@@ -18,6 +18,7 @@ var world_env:Environment
 var sun:DirectionalLight3D
 var time_mode:=0
 var aerial:=false
+var practice = preload("res://practice.gd").new()
 
 func _ready()->void:
 	add_child(collision_body)
@@ -29,7 +30,7 @@ func _ready()->void:
 		var path:=Plan.pts(Plan.LINKS[i])
 		if i==Plan.LINKS.size()-1:
 			path.resize(path.size()-4) # Rust Avenue and the Yard reuse the outbound pavement.
-		_road(path,Plan.WIDTHS[i],0x33424c,16+float(i%2))
+		_road(path,Plan.WIDTHS[i],0x33424d if i == 0 else 0x33424c,16+float(i%2))
 		var label_a:=path[0].lerp(path[1],.57)
 		var label_b:=path[1]-path[0]
 		label_b.y=0
@@ -57,6 +58,14 @@ func _ready()->void:
 		city_sign(center+Vector3(1.1,4.75,-4),Plan.DISTRICTS[d][1],color,.92)
 	_fill_terrain()
 	_yard_bowl()
+	city_sign(Vector3(58,3,60),"SOUTH GATE  /  RUST AVE",0xf0cc86,.58)
+	city_sign(Vector3(82,3,111),"GLASS ROW  /  SERVICE ENTRY",0x90dce7,.58)
+	var entry_lamp := OmniLight3D.new()
+	entry_lamp.position = Vector3(82,3.8,110)
+	entry_lamp.light_color = Color("#ffe1b8")
+	entry_lamp.light_energy = 1.4
+	entry_lamp.omni_range = 11.0
+	add_child(entry_lamp)
 	var art:=DistrictArt.new(self)
 	art.build()
 	_flush_batches()
@@ -266,6 +275,11 @@ func _mesh_surface(st:SurfaceTool,tint:int,solid:bool)->void:
 		surface_mat.shader=Street
 		surface_mat.set_shader_parameter("tint",rgb(tint))
 		surface_mat.set_shader_parameter("terrain_tint",tint==0xffffff)
+		if tint == 0x33424d:
+			surface_mat.shader = preload("res://rust_avenue.gdshader")
+			surface_mat.set_shader_parameter("asphalt_color", preload("res://assets/rust-avenue/road-Color.jpg"))
+			surface_mat.set_shader_parameter("asphalt_normal", preload("res://assets/rust-avenue/road-NormalGL.jpg"))
+			surface_mat.set_shader_parameter("asphalt_roughness", preload("res://assets/rust-avenue/road-Roughness.jpg"))
 		ground_materials[tint]=surface_mat
 	m.surface_set_material(0,ground_materials[tint])
 	var instance:=MeshInstance3D.new()
@@ -328,6 +342,24 @@ func _fill_terrain()->void:
 				terrain.add_vertex(grid[k])
 	terrain.generate_normals()
 	_mesh_surface(terrain,0xffffff,true)
+
+func _unhandled_input(e:InputEvent)->void:
+	if player == null: return
+	var start := false
+	var recover := false
+	if e is InputEventKey and e.pressed and not e.echo:
+		start = e.physical_keycode == KEY_ENTER
+		recover = e.physical_keycode == KEY_T
+	elif e is InputEventJoypadButton and e.pressed:
+		start = e.button_index == JOY_BUTTON_START
+		recover = e.button_index == JOY_BUTTON_BACK
+	if start and practice.step in [practice.Step.FREE_SKATE, practice.Step.COMPLETE]:
+		practice.start(player)
+	elif recover and practice.step != practice.Step.FREE_SKATE:
+		practice.recover(player)
+
+func _physics_process(_dt:float)->void:
+	if player != null: practice.update(player)
 
 func _unhandled_key_input(e:InputEvent)->void:
 	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode==KEY_O:

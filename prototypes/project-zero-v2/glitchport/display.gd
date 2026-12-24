@@ -35,6 +35,10 @@ func _draw()->void:
 	label_at(Vector2(48,48),"PROJECT ZERO     /     GLITCHPORT",14,muted)
 	label_at(Vector2(48,80),Plan.DISTRICTS[d][1],28,light)
 	label_at(Vector2(48,108),"%s     %02d km/h      %04d pts      ×%d" % [p.action,int(p.speed*3.6),p.points,p.chain],15,accent)
+	draw_rect(Rect2(30,133,445,53),tray)
+	label_at(Vector2(44,155),city.practice.prompt(p),15,light)
+	if city.practice.step != city.practice.Step.FREE_SKATE:
+		label_at(Vector2(44,176),"T / Back   Return to the safe street",13,muted)
 	var map_size:=Vector2(650,453) if map_open else Vector2(258,215)
 	var map_at:=(sz-map_size)*.51 if map_open else Vector2(sz.x-map_size.x-26,25)
 	var panel:=Rect2(map_at,map_size)
@@ -55,6 +59,9 @@ func _draw()->void:
 		var dot:=Color("#ffcc8f") if i==d else Color("#95bccd")
 		draw_circle(at,6 if i==d else 3.8,dot,true,-1,true)
 		if map_open:label_at(at+Vector2(8,-7),Plan.DISTRICTS[i][1],12,light)
+	if city.practice.step in [city.practice.Step.GATE, city.practice.Step.GLASS]:
+		var target:Vector3 = city.practice.GATE if city.practice.step == city.practice.Step.GATE else city.practice.GLASS
+		draw_arc(to_map(r,target),7,0,TAU,20,Color("#fff0a0"),2.0,true)
 	draw_circle(to_map(r,p.position),4.8,Color("#ff6dae"),true,-1,true)
 	draw_rect(Rect2(30,sz.y-73,525,45),tray)
 	label_at(Vector2(44,sz.y-46),"WASD Ride   Space Ollie   F Flip   G Grind   R Reset   L Light",14,light)

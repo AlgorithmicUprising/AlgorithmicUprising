@@ -157,7 +157,11 @@ func skate(dt:float,throttle:float,brake:float,turn:float,jump:bool,flip:bool,gr
 		best_chain=maxi(best_chain,chain)
 		points+=[15,90,75][_jump_kind]*chain
 		action=["Ollie landed","Kickflip landed","50–50 landed"][_jump_kind]
-	if position.y<-11.85:reset(_last_floor)
+	if position.y < -11.85:
+		if world.practice.step != world.practice.Step.FREE_SKATE:
+			world.practice.recover(self)
+		else:
+			reset(_last_floor)
 	_body_pivot.rotation.y=heading
 	if _animation and _animation.has_animation("Kickflip"):
 		var t:=0.0

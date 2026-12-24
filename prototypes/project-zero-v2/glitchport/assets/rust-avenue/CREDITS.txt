@@ -1,0 +1,1 @@
+Asphalt 012. ambientCG, CC0. Color, OpenGL normal and roughness maps from the approved Fony game package. https://ambientcg.com/view?id=Asphalt012
