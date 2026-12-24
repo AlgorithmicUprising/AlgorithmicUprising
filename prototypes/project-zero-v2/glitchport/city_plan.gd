@@ -19,7 +19,7 @@ const LINKS = [
 	[[-260, 20, -217], [-303, 20, -190], [-318, 18, -181], [-336, 13, -131], [-306, 9, -85], [-344, 5, -17], [-303, 0, 46], [-279, 0, 143]],
 	[[-279, 0, 143], [-262, 0, 239], [-205, 0, 298], [-148, 0, 310], [-92, 0, 310]],
 	[[-92, 0, 310], [-44, 0, 347], [11, 0, 355], [155, 0, 355]],
-	[[155, 0, 355], [272, 0, 355], [353, 0, 311], [367, 0, 227], [341, 0, 154], [298, 0, 141], [218, 0, 147], [113, 0, 147], [64, 0, 131], [52, 0, 104], [52, 0, 80], [52, 0, 60], [0, 0, 36], [0, 0, 0]],
+	[[155, 0, 355], [272, 0, 355], [353, 0, 311], [367, 0, 227], [341, 0, 154], [298, 0, 141], [218, 0, 147], [113, 0, 147], [52, 0, 131], [52, 0, 104], [52, 0, 80], [52, 0, 60], [0, 0, 36], [0, 0, 0]],
 ]
 # A second surface route around the station and a Flats-to-Rust service bypass.
 const BYPASSES = [
@@ -105,8 +105,25 @@ static func routes(d: int) -> Array:
 	for r in raw.size():
 		var points := PackedVector3Array()
 		for p in raw[r]:
-			points.append(local(d,p))
+			# Glass skate lines fan south into the court, clear of Rust Avenue.
+			if d==1:
+				var court:Vector3=p.rotated(Vector3.UP,PI/2)
+				# Fit the court between Rust Avenue and the River Return sidewalk.
+				court.z *= .345
+				if p!=Vector3.ZERO: court.z+=5.0
+				points.append(DISTRICTS[d][2]+court)
+			else:
+				points.append(local(d,p))
 		var pavement := points.duplicate()
+		if d==1:
+			# Every court uses the same flush crossing, beyond the transit stop.
+			var entrance:=Vector3(204,0,114)
+			pavement[0]=entrance
+			pavement[-1]=entrance
+			points.insert(1,Vector3(204,0,104))
+			points.insert(2,entrance)
+			points.insert(points.size()-1,entrance)
+			points.insert(points.size()-1,Vector3(204,0,104))
 		if d == 0 and r == 0:
 			# Keep both riding directions clear of the bowl ramp lip on this 7.2 m road.
 			points[6].z -= 2.0

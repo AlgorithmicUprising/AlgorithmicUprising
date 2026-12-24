@@ -22,6 +22,7 @@ var world_env:Environment
 var sun:DirectionalLight3D
 var time_mode:=0
 var aerial:=false
+var rust_street = preload("res://rust_street.gd").new()
 var practice = preload("res://practice.gd").new()
 
 func _ready()->void:
@@ -32,8 +33,15 @@ func _ready()->void:
 	# One public network, with a single road surface for the shared Yard/Rust segment.
 	for i in Plan.LINKS.size():
 		var path:=Plan.pts(Plan.LINKS[i])
+		if i==0:
+			rust_street.build(self)
+			continue
+		if i==1:
+			path=path.slice(1) # Match the straight end of the Rust-to-North Plaza taper.
+			path[0]=Vector3(245,0,61)
 		if i==Plan.LINKS.size()-1:
-			path.resize(path.size()-4) # Rust Avenue and the Yard reuse the outbound pavement.
+			path.resize(path.size()-6)
+			path[-1]=Vector3(133,0,147) # Rust Avenue and the Yard reuse the outbound pavement.
 		_road(path,Plan.WIDTHS[i],RUST_ASPHALT if i == 0 else 0x33424c,16+float(i%2))
 		var label_a:=path[0].lerp(path[1],.57)
 		var label_b:=path[1]-path[0]
@@ -41,11 +49,14 @@ func _ready()->void:
 		city_sign(label_a+label_b.normalized().cross(Vector3.UP)*(Plan.WIDTHS[i]*.48)+Vector3.UP*3.65,Plan.LINK_NAMES[i],Plan.DISTRICTS[i][3],.45)
 	for bypass in Plan.BYPASSES:
 		var points:=Plan.pts(bypass)
+		if points[-1]==Vector3(52,0,104):
+			points.resize(points.size()-1)
+			points[-1]=points[-1].move_toward(points[-2],12)
 		_road(points,9.0,0x34434b,1.0)
 	for d in Plan.DISTRICTS.size():
 		var center:Vector3=Plan.DISTRICTS[d][2]
 		var color:int=Plan.DISTRICTS[d][3]
-		if d!=4:junction(center,12.4,0x48545c)
+		if d not in [1,4]:junction(center,12.4,0x48545c)
 		for r in Plan.routes(d):
 			local_routes.append(r)
 			var points:PackedVector3Array=r.pavement
@@ -462,7 +473,7 @@ func _stop_lettering(at:Vector3,words:String,height:float,color:int)->void:
 func _glass_row_stop()->void:
 	# Transit repair stop set back from Rust Avenue. Its enamel blade faces
 	# incoming riders; the low canopy keeps the city junction in view.
-	var base := Vector3(197,0,116)
+	var base := Vector3(197,0,112)
 	block(base+Vector3(1,.09,0),Vector3(10,.18,5),RUST_CONCRETE)
 	block(base+Vector3(-2,3.2,0),Vector3(.42,6.4,3.5),0x243d42)
 	block(base+Vector3(-2.23,4.9,0),Vector3(.06,3.25,3.32),0xbad6bd)
@@ -486,15 +497,15 @@ func _glass_row_stop()->void:
 		for z in [78.36,79.64]:
 			block(Vector3(x,1.65,z),Vector3(.86,.15,.045),RUST_PAINT)
 
-# The transfer occupies the outer lane of Rust Avenue. Its gap has the
-# existing public road underneath; the center lane stays clear both ways.
+# The dedicated loading apron catches a missed transfer clear of Rust Avenue.
 func _loading_dock()->void:
-	_road(PackedVector3Array([Vector3(90,0,109),Vector3(101,2.4,109),Vector3(104,2.4,109)]),4.0,0x806e61,0.2)
-	_road(PackedVector3Array([Vector3(109,2.9,109),Vector3(122,2.9,109),Vector3(138,0,109)]),4.0,0x686f77,0.2)
-	city_sign(Vector3(90,2.4,111),"DOCK BANK  /  OLLIE TO ROOF",0xffcb81,.40)
-	city_sign(Vector3(113,1.5,106),"STREET EXIT  /  CENTER LANE",0x90dce7,.32)
-	city_sign(Vector3(112,1.7,100),"RUST AVE  /  GLASS ROW EAST",0x90dce7,.42)
-	city_sign(Vector3(139,2.5,111),"STREET RETURN  /  YARD WEST",0xffcb81,.40)
+	_road(PackedVector3Array([Vector3(74,0,115),Vector3(77,0,118),Vector3(150,0,118),Vector3(154,0,114)]),7.0,0x495252,.2)
+	_road(PackedVector3Array([Vector3(90,0,118),Vector3(101,2.4,118),Vector3(104,2.4,118)]),4.0,0x806e61,0.2)
+	_road(PackedVector3Array([Vector3(109,2.9,118),Vector3(122,2.9,118),Vector3(138,0,118)]),4.0,0x686f77,0.2)
+	city_sign(Vector3(90,2.4,121),"DOCK BANK  /  OLLIE TO ROOF",0xffcb81,.40)
+	city_sign(Vector3(113,1.5,115),"STREET EXIT  /  CENTER LANE",0x90dce7,.32)
+	city_sign(Vector3(112,1.7,111),"RUST AVE  /  GLASS ROW EAST",0x90dce7,.42)
+	city_sign(Vector3(139,2.5,121),"STREET RETURN  /  YARD WEST",0xffcb81,.40)
 
 func _yard_bowl()->void:
 	var c:=Vector3(-40,0,26)

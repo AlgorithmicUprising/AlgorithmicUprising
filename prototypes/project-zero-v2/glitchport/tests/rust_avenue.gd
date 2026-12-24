@@ -58,7 +58,7 @@ func follow(target:Vector3) -> bool:
 	return false
 
 func transfer(target:float, early:float, jump:bool) -> bool:
-	await start(Vector3(74,0,109),PI/2)
+	await start(Vector3(78,0,118),PI/2)
 	var released := false
 	var airborne := false
 	var landed := false
@@ -82,12 +82,12 @@ func transfer(target:float, early:float, jump:bool) -> bool:
 		if not jump and rider.position.x > 104 and rider.is_on_floor() and absf(rider.position.y)<0.25:
 			missed_to_street = true
 			break
-		if rider.position.x > 151 and rider.is_on_floor() and absf(rider.position.y)<0.25: break
-	var street:bool = rider.position.x > 151 and rider.is_on_floor() and absf(rider.position.y)<0.25
+		if rider.position.x > 146 and rider.is_on_floor() and absf(rider.position.y)<0.25: break
+	var street:bool = rider.position.x > 146 and rider.is_on_floor() and absf(rider.position.y)<0.25
 	print("DOCK target=%.1f release_before_lip=%.2f speed=%.3f horizontal=%.3f roof=%s street=%s" % [target,early,takeoff,horizontal,landed,street])
 	release_keys()
 	if not jump:
-		var escaped := missed_to_street and await follow(Vector3(125,0,103))
+		var escaped := missed_to_street and await follow(Vector3(125,0,118))
 		print("MISSED_TRANSFER public_lane=",escaped," at=",rider.position)
 		return not landed and escaped and rider.is_on_floor()
 	return airborne and absf(takeoff-target)<0.25 and absf(horizontal-target)<0.4 and landed and street
@@ -117,7 +117,7 @@ func run():
 		for early in [0.65,1.0,1.35]:
 			check(await transfer(target,early,true),"Dock transfer %.1f / %.2f" % [target,early])
 	# Continue from the last landing, down the return ramp and back to the Yard.
-	for at in [Vector3(166,0,103),Vector3(152,0,103),Plan.GLASS_ENTRY,Vector3(52,0,104),Vector3(52,0,80),Plan.SOUTH_GATE,Vector3(0,0,36),Plan.YARD_START]:
+	for at in [Vector3(150,0,118),Vector3(154,0,114),Vector3(154,0,104),Plan.GLASS_ENTRY,Vector3(52,0,104),Vector3(52,0,80),Plan.SOUTH_GATE,Vector3(0,0,36),Plan.YARD_START]:
 		if not await follow(at):
 			check(false,"Roof-to-Yard return")
 			break
