@@ -1,11 +1,8 @@
-# Agent ownership is by directory and branch prefix, not by GitHub login.
-# Zero and ChatGPT both push as @AlgorithmicUprising, so this file cannot
-# tell them apart. The map is docs/BRANCHING.md.
-#
-# These lines ask the owner to look at the rules and the publisher.
-# They do not block a merge. main has no branch protection yet.
-
+# Owner reviews repository governance and deployment-sensitive files.
+# Add actual co-developer account(s) only after ownership is agreed.
+# These entries request review; branch protection/rulesets are separate.
 /.github/                       @AlgorithmicUprising
 /AGENTS.md                      @AlgorithmicUprising
+/CONTRIBUTING.md                @AlgorithmicUprising
 /docs/BRANCHING.md              @AlgorithmicUprising
 /README.md                      @AlgorithmicUprising

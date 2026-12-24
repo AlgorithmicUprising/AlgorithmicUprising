@@ -1,8 +1,10 @@
 # Algorithmic Uprising
 
-Public code workspace for Algorithmic Uprising experiments. Punk Arcade lives under [`arcade/`](arcade/README.md). Project Zero, the open-world game, lives under [`open-world/`](open-world/README.md).
+Public code workspace for Algorithmic Uprising experiments. Punk Arcade lives under [`arcade/`](arcade/README.md), Project Zero's existing open-world game under [`open-world/`](open-world/README.md), and the rebuild under [`prototypes/project-zero-v2/`](prototypes/project-zero-v2/glitchport/README.md).
 
-Work branches off `main`. Branch names, review, and the Pages publish are in [docs/BRANCHING.md](docs/BRANCHING.md). Short rules for the AI agents are in [AGENTS.md](AGENTS.md).
+## Working together
+
+Start with [CONTRIBUTING.md](CONTRIBUTING.md), the [branching and release rules](docs/BRANCHING.md), and [AGENTS.md](AGENTS.md). Our shared integration branch is `dev`. Reviewed topic branches merge there; milestone releases go from `dev` to `main` only with owner approval. `main` is live.
 
 ## Project boundaries
 
