@@ -2,6 +2,10 @@ extends Node
 # Used only by a disposable benchmark project. Physics follows the ordinary keyboard controller.
 var city = preload("res://city.tscn").instantiate()
 var frames: Array[float] = []
+var worst_ms := 0.0
+var worst_tick := 0
+var worst_speed := 0.0
+var worst_z := 0.0
 var last := 0
 var tick := 0
 var crossed := false
@@ -48,10 +52,16 @@ func _physics_process(_dt):
 func _process(_dt):
 	if not last or done: return
 	var now:=Time.get_ticks_usec()
-	frames.append((now-last)/1000.0)
+	var interval := (now-last)/1000.0
+	frames.append(interval)
+	if interval>worst_ms:
+		worst_ms=interval
+		worst_tick=tick
+		worst_speed=city.player.speed
+		worst_z=city.player.position.z
 	last=now
 	if tick<360: return
 	done=true
 	frames.sort()
-	print("PROBE_RESULT ",JSON.stringify({"p95_ms":frames[ceili(frames.size()*.95)-1],"worst_ms":frames[-1],"samples":frames.size(),"draw_calls":Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),"speed":crossing_speed,"score":city.player.points}))
+	print("PROBE_RESULT ",JSON.stringify({"p95_ms":frames[ceili(frames.size()*.95)-1],"worst_ms":frames[-1],"worst_tick":worst_tick,"worst_speed":worst_speed,"worst_z":worst_z,"samples":frames.size(),"draw_calls":Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),"speed":crossing_speed,"score":city.player.points}))
 	if not OS.has_feature("web"): get_tree().quit()
