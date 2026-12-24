@@ -20,6 +20,19 @@ surface road; the Mast climbs to a transmitter and the Spire has a spiraling
 service ramp. Geometry is authored by the district and route registry, then
 generated deterministically. There are no level-transition resets.
 
+## Rust Avenue playtest
+
+Ride through the Yard’s south gate and turn east onto Rust Avenue. The middle
+of the street goes straight to Glass Row. For the optional transfer, take the
+bank on the outer lane, hold Space up the bank and release on the flat lip.
+The roof descends back to street level at its east end. If you miss, steer
+toward the center lane at the STREET EXIT sign. Return west through the same
+public gate. The keyboard regression runs with:
+
+```sh
+godot --headless --fixed-fps 60 --path . --script res://tests/rust_avenue.gd
+```
+
 ## Route IDs and recovery
 
 Use `city_plan.gd` for preview coordinates. Brownout Flats retains the district

@@ -56,6 +56,7 @@ func _ready()->void:
 			city_sign(marker+Vector3(0,2.25,0),str(r.name).to_upper(),color,.35)
 			block(marker + Vector3(0,.04,0),Vector3(3.3,.06,.46),color,false,false,.37)
 		city_sign(center+Vector3(1.1,4.75,-4),Plan.DISTRICTS[d][1],color,.92)
+	_loading_dock()
 	_fill_terrain()
 	_yard_bowl()
 	city_sign(Vector3(58,3,60),"SOUTH GATE  /  RUST AVE",0xf0cc86,.58)
@@ -396,6 +397,16 @@ func _slab(a:Vector3,b:Vector3,width:float,depth:float,tint:int)->void:
 	if not batches.has(k):batches[k]=[]
 	var basis:=Basis(Quaternion(Vector3.BACK,d.normalized())).scaled_local(Vector3(width,depth,d.length()))
 	batches[k].append(Transform3D(basis,(a+b)*.5))
+
+# The transfer occupies the outer lane of Rust Avenue. Its gap has the
+# existing public road underneath; the center lane stays clear both ways.
+func _loading_dock()->void:
+	_road(PackedVector3Array([Vector3(90,0,109),Vector3(101,2.4,109),Vector3(104,2.4,109)]),4.0,0x806e61,0.2)
+	_road(PackedVector3Array([Vector3(109,2.9,109),Vector3(122,2.9,109),Vector3(138,0,109)]),4.0,0x686f77,0.2)
+	city_sign(Vector3(90,2.4,111),"DOCK BANK  /  OLLIE TO ROOF",0xffcb81,.40)
+	city_sign(Vector3(113,1.5,106),"STREET EXIT  /  CENTER LANE",0x90dce7,.32)
+	city_sign(Vector3(112,1.7,100),"RUST AVE  /  GLASS ROW EAST",0x90dce7,.42)
+	city_sign(Vector3(139,2.5,111),"STREET RETURN  /  YARD WEST",0xffcb81,.40)
 
 func _yard_bowl()->void:
 	var c:=Vector3(-40,0,26)
