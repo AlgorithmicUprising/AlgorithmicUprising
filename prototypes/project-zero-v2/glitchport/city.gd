@@ -57,9 +57,28 @@ func _ready()->void:
 			elif kind==2:
 				grind_rail(points[4]+Vector3(0,.40,1.7),points[5]+Vector3(0,.40,1.7),color)
 			var marker:=points[1]
-			city_sign(marker+Vector3(0,2.25,0),str(r.name).to_upper(),color,.35)
+			var north_line:bool = d in [2,3,4]
+			var nameplate:String = str(r.name).to_upper()
+			var entry := city_sign(marker+Vector3(0,2.25,0),nameplate+"  /  IN" if north_line else nameplate,color,.35)
+			if north_line:
+				entry.set_meta("route_entry",r.id)
+				var finish:Vector3 = points[-2].lerp(points[-3],0.32)
+				var exit_sign := city_sign(finish+Vector3.UP*2.0,nameplate+"  /  RETURN",color,.30)
+				exit_sign.set_meta("route_exit",r.id)
 			block(marker + Vector3(0,.04,0),Vector3(3.3,.06,.46),color,false,false,.37)
-		city_sign(center+Vector3(1.1,4.75,-4),Plan.DISTRICTS[d][1],color,.92)
+		var district_name:String = Plan.DISTRICTS[d][1]
+		if d in [2,3,4]:
+			var recovery_id:String = Plan.DISTRICTS[d][0] + "/recovery"
+			var pad:Vector3 = Plan.district_anchors(d)[recovery_id]
+			var pad_sign := city_sign(pad+Vector3(1.1,4.75,-4),district_name+"  /  SAFE RETURN",color,.58)
+			pad_sign.set_meta("recovery_pad",recovery_id)
+		else:
+			city_sign(center+Vector3(1.1,4.75,-4),district_name,color,.92)
+	var station_bypass := Plan.pts(Plan.BYPASSES[0])
+	var east_fork := station_bypass[0]
+	var west_fork := station_bypass[-1]
+	city_sign(east_fork+Vector3(8,3,3),"OLD LINE  ↖    SURFACE  ↑",0xe5c998,.47)
+	city_sign(west_fork+Vector3(2,3,8),"OLD LINE  ↑    SURFACE  ←",0xe5c998,.47)
 	_loading_dock()
 	_fill_terrain()
 	_yard_bowl()
@@ -186,7 +205,7 @@ func _flush_batches()->void:
 		add_child(inst)
 	batches.clear()
 
-func city_sign(p:Vector3,value:String,color:int,size:float)->void:
+func city_sign(p:Vector3,value:String,color:int,size:float)->Label3D:
 	var label:=Label3D.new()
 	label.text=value
 	label.font_size=44
@@ -198,6 +217,7 @@ func city_sign(p:Vector3,value:String,color:int,size:float)->void:
 	label.position=p
 	label.no_depth_test=false
 	add_child(label)
+	return label
 
 func grind_rail(a:Vector3,b:Vector3,c:int)->void:
 	rail_lines.append([a,b])
