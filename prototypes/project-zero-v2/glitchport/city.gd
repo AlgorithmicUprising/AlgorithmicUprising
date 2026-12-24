@@ -9,6 +9,10 @@ var local_routes:Array=[]
 var batches:Dictionary={}
 var materials:Dictionary={}
 var ground_materials:Dictionary={}
+const RUST_ASPHALT := 0x33424d
+const RUST_CONCRETE := 0xafa695
+const RUST_PAINT := 0xc6ad70
+const RUST_EDGE := 0xc4beae
 var rail_lines:Array=[]
 var collision_body:=StaticBody3D.new()
 var player:CharacterBody3D
@@ -30,7 +34,7 @@ func _ready()->void:
 		var path:=Plan.pts(Plan.LINKS[i])
 		if i==Plan.LINKS.size()-1:
 			path.resize(path.size()-4) # Rust Avenue and the Yard reuse the outbound pavement.
-		_road(path,Plan.WIDTHS[i],0x33424d if i == 0 else 0x33424c,16+float(i%2))
+		_road(path,Plan.WIDTHS[i],RUST_ASPHALT if i == 0 else 0x33424c,16+float(i%2))
 		var label_a:=path[0].lerp(path[1],.57)
 		var label_b:=path[1]-path[0]
 		label_b.y=0
@@ -60,7 +64,7 @@ func _ready()->void:
 	_fill_terrain()
 	_yard_bowl()
 	city_sign(Vector3(58,3,60),"SOUTH GATE  /  RUST AVE",0xf0cc86,.58)
-	city_sign(Vector3(82,3,111),"GLASS ROW  /  SERVICE ENTRY",0x90dce7,.58)
+	_glass_row_stop()
 	var entry_lamp := OmniLight3D.new()
 	entry_lamp.position = Vector3(82,3.8,110)
 	entry_lamp.light_color = Color("#ffe1b8")
@@ -169,7 +173,10 @@ func _flush_batches()->void:
 		mm.transform_format=MultiMesh.TRANSFORM_3D
 		var m:=BoxMesh.new()
 		m.size=Vector3.ONE
-		m.material=material(k.x,k.y*.01)
+		if k.x in [RUST_CONCRETE,RUST_PAINT,RUST_EDGE]:
+			m.material=_rust_material(k.x)
+		else:
+			m.material=material(k.x,k.y*.01)
 		mm.mesh=m
 		mm.instance_count=values.size()
 		for i in values.size():mm.set_instance_transform(i,values[i])
@@ -248,7 +255,10 @@ func _road(points:PackedVector3Array,w:float,tint:int,lane:float)->void:
 		var run:=a.distance_to(b)
 		for side in [-1,1]:
 			var edge:=right*(w*.5-.25)*float(side)
-			beam(a+edge+Vector3.UP*.02,b+edge+Vector3.UP*.02,.045,0xb8ad88)
+			if tint == RUST_ASPHALT:
+				_slab(a+edge+Vector3.UP*.014,b+edge+Vector3.UP*.014,.115,.012,RUST_EDGE)
+			else:
+				beam(a+edge+Vector3.UP*.02,b+edge+Vector3.UP*.02,.045,0xb8ad88)
 			if lane>5.0:
 				for n in range(1,ceili(run/15.0)):
 					var q:=a.lerp(b,minf(float(n)*15.0/run,.96))+edge
@@ -258,7 +268,7 @@ func _road(points:PackedVector3Array,w:float,tint:int,lane:float)->void:
 			for shade_side in [-1.0,1.0]:
 				var off:=right*(w*.5+.89)*float(shade_side)
 				var pad:=Vector3.UP*.022
-				_slab(a+off+pad,b+off+pad,1.67,.11,0x626971)
+				_slab(a+off+pad,b+off+pad,1.67,.11,RUST_CONCRETE if tint == RUST_ASPHALT else 0x626971)
 				for k in range(1,ceili(run/3.6)):
 					var pos:=a.lerp(b,minf(.991,float(k)*3.6/run))+off+Vector3.UP*.088
 					beam(pos-right*.77,pos+right*.77,.04,0x3e4952)
@@ -266,21 +276,21 @@ func _road(points:PackedVector3Array,w:float,tint:int,lane:float)->void:
 			for n in range(1,ceili(run/6.4)):
 				var start:=minf(n*6.4/run,.97)
 				var end:=minf(start+2.4/run,.99)
-				beam(a.lerp(b,start)+Vector3.UP*.024,a.lerp(b,end)+Vector3.UP*.024,.07,0xc2ac72)
+				if tint == RUST_ASPHALT:
+					_slab(a.lerp(b,start)+Vector3.UP*.014,a.lerp(b,end)+Vector3.UP*.014,.15,.012,RUST_PAINT)
+				else:
+					beam(a.lerp(b,start)+Vector3.UP*.024,a.lerp(b,end)+Vector3.UP*.024,.07,0xc2ac72)
 	_mesh_surface(st,tint,true)
 
 func _mesh_surface(st:SurfaceTool,tint:int,solid:bool)->void:
 	var m:=st.commit()
-	if not ground_materials.has(tint):
+	if tint in [RUST_ASPHALT,0x806e61,0x686f77]:
+		ground_materials[tint] = _rust_material(RUST_ASPHALT if tint == RUST_ASPHALT else RUST_CONCRETE)
+	elif not ground_materials.has(tint):
 		var surface_mat:=ShaderMaterial.new()
 		surface_mat.shader=Street
 		surface_mat.set_shader_parameter("tint",rgb(tint))
 		surface_mat.set_shader_parameter("terrain_tint",tint==0xffffff)
-		if tint == 0x33424d:
-			surface_mat.shader = preload("res://rust_avenue.gdshader")
-			surface_mat.set_shader_parameter("asphalt_color", preload("res://assets/rust-avenue/road-Color.jpg"))
-			surface_mat.set_shader_parameter("asphalt_normal", preload("res://assets/rust-avenue/road-NormalGL.jpg"))
-			surface_mat.set_shader_parameter("asphalt_roughness", preload("res://assets/rust-avenue/road-Roughness.jpg"))
 		ground_materials[tint]=surface_mat
 	m.surface_set_material(0,ground_materials[tint])
 	var instance:=MeshInstance3D.new()
@@ -397,6 +407,57 @@ func _slab(a:Vector3,b:Vector3,width:float,depth:float,tint:int)->void:
 	if not batches.has(k):batches[k]=[]
 	var basis:=Basis(Quaternion(Vector3.BACK,d.normalized())).scaled_local(Vector3(width,depth,d.length()))
 	batches[k].append(Transform3D(basis,(a+b)*.5))
+
+func _rust_material(tint:int)->ShaderMaterial:
+	if ground_materials.has(tint): return ground_materials[tint]
+	var concrete := tint == RUST_CONCRETE
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://rust_avenue.gdshader")
+	mat.set_shader_parameter("asphalt_color",preload("res://assets/rust-avenue/concrete-Color.jpg") if concrete else preload("res://assets/rust-avenue/road-Color.jpg"))
+	mat.set_shader_parameter("asphalt_normal",preload("res://assets/rust-avenue/concrete-NormalGL.jpg") if concrete else preload("res://assets/rust-avenue/road-NormalGL.jpg"))
+	mat.set_shader_parameter("asphalt_roughness",preload("res://assets/rust-avenue/road-Roughness.jpg"))
+	mat.set_shader_parameter("finish",1 if concrete else (0 if tint == RUST_ASPHALT else 2))
+	mat.set_shader_parameter("pigment",rgb(tint))
+	ground_materials[tint] = mat
+	return mat
+
+func _stop_lettering(at:Vector3,words:String,height:float,color:int)->void:
+	var label := Label3D.new()
+	label.text = words
+	label.font_size = 96
+	label.pixel_size = height/96.0
+	label.outline_size = 0
+	label.modulate = rgb(color)
+	label.position = at
+	label.rotation.y = -PI/2
+	add_child(label)
+
+func _glass_row_stop()->void:
+	# Transit repair stop set back from Rust Avenue. Its enamel blade faces
+	# incoming riders; the low canopy keeps the city junction in view.
+	var base := Vector3(197,0,116)
+	block(base+Vector3(1,.09,0),Vector3(10,.18,5),RUST_CONCRETE)
+	block(base+Vector3(-2,3.2,0),Vector3(.42,6.4,3.5),0x243d42)
+	block(base+Vector3(-2.23,4.9,0),Vector3(.06,3.25,3.32),0xbad6bd)
+	block(base+Vector3(-2.23,2.40,0),Vector3(.06,1.58,3.32),0x244c54)
+	_stop_lettering(base+Vector3(-2.28,5.35,0),"02",1.65,0x203c40)
+	_stop_lettering(base+Vector3(-2.28,3.85,0),"GLASS ROW",.48,0x203c40)
+	_stop_lettering(base+Vector3(-2.28,2.66,0),"EAST  →",.53,0xd0ebd8)
+	_stop_lettering(base+Vector3(-2.28,2.04,0),"SKATE SERVICE",.25,0xd0ebd8)
+	for x in [0.0,4.0]:
+		block(base+Vector3(x,1.65,1.6),Vector3(.17,3.3,.17),0x455355)
+		block(base+Vector3(x,.36,.75),Vector3(.16,.72,.55),0x484b47)
+	block(base+Vector3(2,.72,.75),Vector3(5,.14,.67),0x795a41)
+	block(base+Vector3(2,3.34,.15),Vector3(6.6,.21,3.75),0x394545)
+	block(base+Vector3(2,3.19,-1.48),Vector3(6.35,.055,.07),0xd9eacb,false,false,.26)
+	for x in range(7):
+		block(base+Vector3(-.8+x*.9,3.5,.15),Vector3(.055,.08,3.5),0x697777)
+	# Concrete kick plates and bolted braces on the existing public gate.
+	for x in [43.0,61.0]:
+		block(Vector3(x,.43,79),Vector3(1.35,.86,1.45),RUST_CONCRETE)
+		beam(Vector3(x,6.1,79),Vector3(x+signf(52-x)*2.6,8.45,79),.17,0x56574f)
+		for z in [78.36,79.64]:
+			block(Vector3(x,1.65,z),Vector3(.86,.15,.045),RUST_PAINT)
 
 # The transfer occupies the outer lane of Rust Avenue. Its gap has the
 # existing public road underneath; the center lane stays clear both ways.

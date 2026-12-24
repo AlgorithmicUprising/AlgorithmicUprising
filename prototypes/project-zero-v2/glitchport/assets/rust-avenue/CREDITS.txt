@@ -1,1 +1,4 @@
 Asphalt 012. ambientCG, CC0. Color, OpenGL normal and roughness maps from the approved Fony game package. https://ambientcg.com/view?id=Asphalt012
+Concrete 034. ambientCG, CC0. Color and OpenGL normal maps copied from the approved Fony preview. https://ambientcg.com/view?id=Concrete034
+
+#85 benchmark. New concrete source textures total 1,091,182 bytes (269,501 color; 821,681 normal). The three existing asphalt maps total 3,903,618 bytes. Asphalt repeats every 3 m and concrete every 2 m. Roughness variation on concrete uses the existing asphalt roughness map as a proxy. On pop-os, matched Godot 4.7.2 Web exports measured 12,049,396 bytes for the #95 PCK and 14,676,852 bytes for the art benchmark PCK before this note. The local-only landmark uses generated geometry and lettering.
