@@ -20,6 +20,20 @@ surface road; the Mast climbs to a transmitter and the Spire has a spiraling
 service ramp. Geometry is authored by the district and route registry, then
 generated deterministically. There are no level-transition resets.
 
+## Route IDs and recovery
+
+Use `city_plan.gd` for preview coordinates. Brownout Flats retains the district
+ID `stillwater_flats`; `district_index("brownout_flats")` resolves to that same
+district. The route IDs append `/low`, `/technical`, or `/high` to the canonical
+district ID. Each route names its junction at both ends, a clearance point on
+the line, and its district recovery pad. A free-skate fall below the city
+returns the rider to the pad nearest their last grounded district. Practice
+uses its own in-memory checkpoint.
+
+On Dawn Line, follow the map past the street side of the bowl ramp. The mapped
+line clears the ramp lip in both directions. The bowl and road meshes retain
+their original layout.
+
 ## Optional approved rider
 
 The clean checkout works with a geometric test rider. To use the exact Placket

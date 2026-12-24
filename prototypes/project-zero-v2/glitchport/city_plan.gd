@@ -32,6 +32,41 @@ const ROUTE_ROT = [0.0, 0.4, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 const HEIGHTS = [5.0, 7.0, 7.0, 4.4, 6.0, 7.0, 6.0, 16.0]
 const WIDTHS = [16.0, 17.0, 14.0, 15.0, 13.0, 16.0, 16.0, 15.0]
 
+# Brownout Flats is the public name; the legacy district ID remains canonical.
+const DISTRICT_ALIASES := {"brownout_flats": "stillwater_flats"}
+const LINE_IDS := ["low", "technical", "high"]
+const YARD_START := Vector3(0,0,5)
+const SOUTH_GATE := Vector3(52,0,60)
+const GLASS_ENTRY := Vector3(82,0,104)
+
+static func district_anchors(d:int) -> Dictionary:
+	var id:String = DISTRICTS[d][0]
+	var center:Vector3 = DISTRICTS[d][2]
+	var outgoing := pts(LINKS[d])
+	var anchors := {
+		id + "/junction": center,
+		id + "/start": YARD_START if id == "yard" else center,
+		id + "/gate": SOUTH_GATE if id == "yard" else outgoing[1],
+		id + "/exit": outgoing[-2],
+		id + "/recovery": center,
+	}
+	for route in routes(d):
+		anchors[route.clearance] = route.points[3]
+	return anchors
+
+# Attach each bypass to a waypoint on a public link, including the approach
+# and departure so the collision test crosses both junctions without resetting.
+const BYPASS_CONNECTIONS := [
+	{"id":"station", "entry_link":2, "entry_point":1, "approach":0, "exit_link":3, "exit_point":3, "departure":4},
+	{"id":"flats_rust", "entry_link":4, "entry_point":7, "approach":6, "exit_link":0, "exit_point":4, "departure":5},
+]
+
+static func district_index(id:String) -> int:
+	var canonical:String = DISTRICT_ALIASES.get(id,id)
+	for d in DISTRICTS.size():
+		if DISTRICTS[d][0] == canonical: return d
+	return -1
+
 static func pts(a: Array) -> PackedVector3Array:
 	var result := PackedVector3Array()
 	for p in a:
@@ -71,7 +106,15 @@ static func routes(d: int) -> Array:
 		var points := PackedVector3Array()
 		for p in raw[r]:
 			points.append(local(d,p))
-		out.append({"district":d,"kind":r,"name":DISTRICTS[d][4][r],"points":points,"width":5.8 if r==2 else 7.2})
+		var pavement := points.duplicate()
+		if d == 0 and r == 0:
+			# Keep both riding directions clear of the bowl ramp lip on this 7.2 m road.
+			points[6].z -= 2.0
+			points.insert(7,Vector3(-36,0,8.6))
+		var id:String = DISTRICTS[d][0]
+		out.append({"id":id + "/" + LINE_IDS[r], "start":id + "/junction",
+			"end":id + "/junction", "clearance":id + "/" + LINE_IDS[r] + "/clearance",
+			"recovery":id + "/recovery", "district":d,"kind":r,"name":DISTRICTS[d][4][r],"points":points,"pavement":pavement,"width":5.8 if r==2 else 7.2})
 	return out
 
 static func length(points: PackedVector3Array) -> float:

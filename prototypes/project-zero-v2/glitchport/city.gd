@@ -44,7 +44,7 @@ func _ready()->void:
 		if d!=4:junction(center,12.4,0x48545c)
 		for r in Plan.routes(d):
 			local_routes.append(r)
-			var points:PackedVector3Array=r.points
+			var points:PackedVector3Array=r.pavement
 			var kind:int=r.kind
 			_road(points,r.width,[0x48535a,0x4b3f52,0x38515c][kind],float(kind+1)*.15)
 			if kind==1:
@@ -73,7 +73,7 @@ func _ready()->void:
 		player=Rider.new()
 		player.world=self
 		add_child(player)
-		player.position=Vector3(0,.1,5)
+		player.position=Plan.YARD_START + Vector3.UP * 0.1
 		view=Camera3D.new()
 		view.fov=69
 		view.far=940

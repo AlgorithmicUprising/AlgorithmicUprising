@@ -22,6 +22,11 @@ func _run()->void:
 	if world_root.player:world_root.player.drive_input=false
 	for n in range(3):await physics_frame
 	var index:={}
+	var route_ids:={}
+	var expected := ["yard","glass_row","spokes","old_line","mast","stillwater_flats","cold_row","spire"]
+	for d in expected.size():
+		require(Plan.district_index(expected[d]) == d,"District ID changed: " + expected[d])
+	require(Plan.district_index("brownout_flats") == Plan.district_index("stillwater_flats") and Plan.district_index("stillwater_flats") >= 0,"Brownout alias")
 	require(Plan.DISTRICTS.size()==8,"Expected eight districts")
 	require(world_root.local_routes.size()==24,"Expected three skate lines per district")
 	for n in Plan.DISTRICTS.size():
@@ -33,8 +38,14 @@ func _run()->void:
 		require(ps[-1].is_equal_approx(Plan.DISTRICTS[(n+1)%8][2]),"Link ends at wrong anchor")
 		check_surface(ps,Plan.LINK_NAMES[n])
 	for r in world_root.local_routes:
-		require(r.points[0].is_equal_approx(r.points[-1]),"Local route fails to return: "+r.name)
+		var anchors := Plan.district_anchors(r.district)
+		require(not route_ids.has(r.id),"Duplicate route ID")
+		route_ids[r.id] = true
+		require(r.width > 0.62 and anchors.has(r.recovery) and anchors.has(r.clearance),"Missing clearance or recovery")
+		require(r.points[0].is_equal_approx(anchors[r.start]) and r.points[-1].is_equal_approx(anchors[r.end]),"Local route fails to return: "+r.name)
 		check_surface(r.points,r.name)
+		var at:Vector3 = anchors[r.clearance]
+		check_surface(PackedVector3Array([at,at]),r.id + " clearance")
 	for ps in Plan.BYPASSES:check_surface(Plan.pts(ps),"Bypass")
 	require(Plan.length(Plan.lap())>2000.0,"City lap not full scale")
 	probe=Rider.new()
@@ -49,6 +60,39 @@ func _run()->void:
 	for r in world_root.local_routes:
 		var rp:PackedVector3Array=r.points
 		await ride(rp,r.name,false)
+		var reverse := rp.duplicate()
+		reverse.reverse()
+		await ride(reverse,r.name + " reverse",false)
+	# Enter from the public road and continue past the far junction in a single sweep.
+	for i in Plan.BYPASSES.size():
+		var path := Plan.pts(Plan.BYPASSES[i])
+		var link:Dictionary = Plan.BYPASS_CONNECTIONS[i]
+		var entry := Plan.pts(Plan.LINKS[link.entry_link])
+		var exit_link := Plan.pts(Plan.LINKS[link.exit_link])
+		require(path[0] == entry[link.entry_point] and path[-1] == exit_link[link.exit_point],link.id + " endpoints")
+		path.insert(0,entry[link.approach])
+		path.append(exit_link[link.departure])
+		await ride(path,"bypass %d outbound" % i,false)
+		path.reverse()
+		await ride(path,"bypass %d inbound" % i,false)
+	for d in Plan.DISTRICTS.size():
+		var id:String = Plan.DISTRICTS[d][0]
+		var anchors := Plan.district_anchors(d)
+		for role in ["start","gate","exit","recovery"]:
+			var at:Vector3 = anchors[id + "/" + role]
+			check_surface(PackedVector3Array([at,at]),id + "/" + role)
+		var pad:Vector3 = anchors[id + "/recovery"]
+		probe._last_floor = pad
+		probe.reset(Vector3(pad.x,-16.0,pad.z))
+		probe.skate(1.0/60,0,0,0,false,false,false)
+		for frame in 12:
+			await physics_frame
+			probe.skate(1.0/60,0,0,0,false,false,false)
+		require(probe.is_on_floor() and probe.position.distance_to(pad)<0.6,id + " fall recovery")
+	var dawn:PackedVector3Array = world_root.local_routes[0].points
+	await drive_across(dawn[6],dawn[7])
+	await drive_across(dawn[7],dawn[6])
+	require(world_root.practice.step == world_root.practice.Step.FREE_SKATE,"Free skate advanced practice")
 	print("GLITCHPORT_QA surface_probes=%d routes=%d laps=2 failures=%d" %[queries,world_root.local_routes.size(),failures])
 	quit(int(failures>0))
 
@@ -108,3 +152,23 @@ func ride(path:PackedVector3Array,label:String,whole_city:bool)->void:
 		if ground_fail>25:break
 	require(probe.get_instance_id()==before and probe.chain==4 and probe.points==155,label+" lost rider or chain")
 	if ground_fail==0:print("PASS swept traversal %s %.0f m" %[label,dist])
+
+# Feed the same physical-key input read by the player controller. Let physics
+# accelerate and move the rider unaided across the bowl-ramp junction.
+func drive_across(start:Vector3,finish:Vector3)->void:
+	probe.reset(start)
+	probe.heading = atan2(finish.x-start.x,finish.z-start.z)
+	probe.drive_input = true
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_W
+	key.pressed = true
+	Input.parse_input_event(key)
+	for frame in 150:
+		await physics_frame
+		if probe.position.distance_to(finish) < 0.8: break
+	require(probe.position.distance_to(finish) < 0.8,"W input blocked at Dawn bowl ramp")
+	key = key.duplicate()
+	key.pressed = false
+	Input.parse_input_event(key)
+	await physics_frame
+	probe.drive_input = false

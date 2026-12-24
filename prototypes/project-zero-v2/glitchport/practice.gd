@@ -1,9 +1,10 @@
 extends RefCounted
 
 enum Step { FREE_SKATE, PUSH, OLLIE, GATE, GLASS, COMPLETE }
-const YARD := Vector3(0,0,5)
-const GATE := Vector3(52,0,60)
-const GLASS := Vector3(82,0,104)
+const Plan = preload("res://city_plan.gd")
+const YARD := Plan.YARD_START
+const GATE := Plan.SOUTH_GATE
+const GLASS := Plan.GLASS_ENTRY
 var step := Step.FREE_SKATE
 var checkpoint := YARD
 

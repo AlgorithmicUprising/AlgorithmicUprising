@@ -122,7 +122,7 @@ func skate(dt:float,throttle:float,brake:float,turn:float,jump:bool,flip:bool,gr
 	else:speed=move_toward(speed,0,1.18*dt if grounded else .11*dt)
 	if _rail_time<=0:heading-=turn*(2.0 if grounded else .97)*dt
 	if grounded:
-		_last_floor=position
+		if position.y > -11.85: _last_floor=position
 		if jump:
 			_charge=minf(.62,_charge+dt)
 		elif _charge>0.0:
@@ -161,7 +161,9 @@ func skate(dt:float,throttle:float,brake:float,turn:float,jump:bool,flip:bool,gr
 		if world.practice.step != world.practice.Step.FREE_SKATE:
 			world.practice.recover(self)
 		else:
-			reset(_last_floor)
+			var district:int = world.nearest_district(_last_floor)
+			var id:String = Plan.DISTRICTS[district][0]
+			reset(Plan.district_anchors(district)[id + "/recovery"])
 	_body_pivot.rotation.y=heading
 	if _animation and _animation.has_animation("Kickflip"):
 		var t:=0.0
