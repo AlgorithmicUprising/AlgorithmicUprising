@@ -60,7 +60,7 @@ const deploy = arcade.indexOf('actions/deploy-pages');
 if (into < 0 || upload < 0 || deploy < 0 || !(into < upload && upload < deploy)) {
   fail('the combined tree must be staged before the Pages artifact is uploaded');
 }
-if (arcade.includes('ref:') && /checkout@v4[\s\S]{0,180}ref:/.test(arcade)) {
+if (arcade.includes('ref:') && /checkout@(?:v4|[0-9a-f]{40})[\s\S]{0,180}ref:/.test(arcade)) {
   fail('checkout must use the workflow SHA, not a pinned ref');
 }
 

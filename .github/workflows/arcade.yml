@@ -29,20 +29,20 @@ jobs:
       run:
         working-directory: arcade
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
       - name: Check combined Pages publish rules
         working-directory: ${{ github.workspace }}
         run: node open-world/tools/check-pages-workflow.mjs
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
       - run: npm run check
       - run: npm test
       - name: Verify matching Playwright browsers
         run: npx playwright install --list
       - run: npm run e2e
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
           name: punk-arcade-browser-results
@@ -52,7 +52,7 @@ jobs:
             arcade/test-results/**/*.zip
           if-no-files-found: warn
           retention-days: 14
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: punk-arcade-demo
           path: |
@@ -79,11 +79,11 @@ jobs:
       pages: write
       id-token: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
         working-directory: arcade
       - run: npm run build
         working-directory: arcade
@@ -109,9 +109,9 @@ jobs:
           node open-world/tools/export-web.mjs
       - name: Add /open-world/ without changing arcade files
         run: node open-world/tools/stage-composite.mjs --into-staged
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - id: pages_artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: arcade/.pages
       # deploy-pages lists artifacts through a different API than the upload
@@ -144,4 +144,4 @@ jobs:
           echo "github-pages artifact was not listed after 60s" >&2
           exit 1
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

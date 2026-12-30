@@ -1,0 +1,69 @@
+name: QA admission
+# No Pages deployment, no privileged pull_request_target, no hosted secrets.
+on:
+  pull_request:
+    branches: [qa, "qa/**"]
+  push:
+    branches: [qa, "qa/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: qa-admission-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  qa-dependency-review:
+    name: QA dependency review
+    runs-on: ubuntu-24.04
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+  qa-arcade:
+    name: QA Arcade checks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Install exact dependency lock
+        working-directory: arcade
+        run: npm ci --no-audit --no-fund
+      - name: Fail high or critical dependency advisories
+        working-directory: arcade
+        run: npm audit --audit-level=high
+      - name: Verify single publisher
+        run: node open-world/tools/check-pages-workflow.mjs
+      - name: Check and test Arcade
+        working-directory: arcade
+        run: |
+          npm run check
+          npm test
+  qa-godot:
+    name: QA Godot source checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          lfs: true
+      - name: Install checksum-pinned Godot
+        id: godot
+        run: echo "bin=$(bash open-world/tools/install-godot.sh)" >> "$GITHUB_OUTPUT"
+      - name: Source import and route smoke (headless, not user acceptance)
+        env:
+          GODOT_BIN: ${{ steps.godot.outputs.bin }}
+        run: |
+          set -euo pipefail
+          project=prototypes/project-zero-v2/glitchport
+          "$GODOT_BIN" --headless --editor --path "$project" --import
+          "$GODOT_BIN" --headless --path "$project" --fixed-fps 60 --script res://tests/traverse.gd -- --no-player
+          "$GODOT_BIN" --headless --path "$project" --fixed-fps 60 --script res://tests/rider_move.gd -- --no-player

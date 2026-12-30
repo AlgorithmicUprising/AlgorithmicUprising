@@ -1,6 +1,6 @@
 # Code scanning for the languages CodeQL actually supports in this repo.
 # GDScript (open-world/) is not a CodeQL language. It is not scanned here.
-# JavaScript and TypeScript cover the arcade and the Node tools.
+# JavaScript/TypeScript and Python cover applicable arcade, native and release tooling.
 # The actions language covers these workflow files.
 #
 # This workflow uploads a SARIF file to GitHub code scanning. It does not
@@ -11,11 +11,11 @@ name: CodeQL
 
 on:
   push:
-    branches: [main]
+    branches: [main, qa, "qa/**"]
   pull_request:
-    branches: [main]
+    branches: [main, qa, "qa/**"]
   schedule:
-    # Weekly, so a new query pack can flag main even when nobody pushes.
+    # Weekly default-branch scan; QA is scanned on PR and merged commit.
     - cron: '20 7 * * 1'
 
 permissions:
@@ -39,11 +39,13 @@ jobs:
         include:
           - language: javascript-typescript
             build-mode: none
+          - language: python
+            build-mode: none
           - language: actions
             build-mode: none
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Initialize CodeQL
         uses: github/codeql-action/init@55aa1d29038906879490fb63e58ae8bac369c88f # codeql-bundle-v2.27.5
         with:

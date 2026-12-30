@@ -5,6 +5,7 @@ name: Project Zero
 paths:
   - arcade
   - open-world/tools
+  - prototypes/project-zero-v2/glitchport/tools
   - .github
 paths-ignore:
   - '**/*.gd'
